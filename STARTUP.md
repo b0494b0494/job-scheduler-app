@@ -31,7 +31,7 @@ Database migrations run when the backend container starts.
 Docker on macOS cannot use the GPU. On an 8 GB M2 the model in a container took about 6 minutes to load, and every reply exceeded the 60 second limit. Instead, run llama.cpp on the Mac (`brew install llama.cpp`):
 
 ```bash
-llama-server -m llm-service/models/Qwen3.5-4B-Q4_K_M.gguf --host 127.0.0.1 --port 8001 -c 4096
+llama-server -m llm-service/models/Qwen3.5-4B-Q4_K_M.gguf --host 127.0.0.1 --port 8001 -c 4096 --cache-ram 512
 ```
 
 Then, in another terminal, start the rest without the model server container:
@@ -39,6 +39,18 @@ Then, in another terminal, start the rest without the model server container:
 ```bash
 LLM_SERVER_URL=http://host.docker.internal:8001 docker compose up --build -d --scale llama-server=0
 ```
+
+`--cache-ram 512` caps the prompt cache (the default limit is 8 GB).
+
+## Monitoring (optional)
+
+The OpenTelemetry Collector and Phoenix do not start by default, to keep the machine light. To use them, add this to the start command:
+
+```bash
+OTEL_SDK_DISABLED=false docker compose --profile observability up --build -d
+```
+
+On a Mac, keep `LLM_SERVER_URL=...` and `--scale llama-server=0` from above.
 
 ## Frontend
 

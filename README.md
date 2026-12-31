@@ -42,13 +42,13 @@ npm install
 npm run dev -w frontend
 ```
 
-| Service     | URL                        |
-| ----------- | -------------------------- |
-| Web UI      | http://localhost:3000      |
-| Backend     | http://localhost:3001/trpc |
-| LLM service | http://localhost:8000      |
-| llama.cpp   | http://localhost:8001      |
-| Phoenix     | http://localhost:6006      |
+| Service     | URL                              |
+| ----------- | -------------------------------- |
+| Web UI      | http://localhost:3000            |
+| Backend     | http://localhost:3001/trpc       |
+| LLM service | http://localhost:8000            |
+| llama.cpp   | http://localhost:8001            |
+| Phoenix     | http://localhost:6006 (optional) |
 
 Database migrations run when the backend container starts. See [STARTUP.md](STARTUP.md) for detailed steps and [TROUBLESHOOTING.md](TROUBLESHOOTING.md) if you run into problems (both in Japanese).
 
@@ -78,7 +78,7 @@ The hooks automatically run scripts from this repository (`scripts/agent/`). Rev
 
 ## Monitoring
 
-Traces and logs from the LLM service are sent to Phoenix through the OpenTelemetry Collector. You can inspect LLM inputs and responses in the Phoenix UI.
+Monitoring is off by default (see [STARTUP.md](STARTUP.md)). When it is on, traces and logs from the LLM service are sent to Phoenix through the OpenTelemetry Collector. You can inspect LLM inputs and responses in the Phoenix UI.
 
 ## Known limitations
 

@@ -38,7 +38,7 @@ The application consists of the following main components:
 
 ### 2.6. Observability (OpenTelemetry Collector, Phoenix)
 
-- **Technology:** OpenTelemetry Collector, Phoenix
+- **Technology:** OpenTelemetry Collector, Phoenix (optional: Compose profile `observability`, off by default)
 - **Role:** Collects and processes telemetry data (traces, metrics, logs) from various services. Phoenix provides a UI for visualizing and analyzing LLM-specific traces and logs.
 - **Communication:**
   - `llm-service` (and potentially other services in the future) sends OTLP (OpenTelemetry Protocol) data to `otel-collector`.
