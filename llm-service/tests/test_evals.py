@@ -1,0 +1,24 @@
+from evals.classify import load_cases, score
+
+# the values the form offers; "" means the text gives no signal
+CHOICES = {
+    "aspiration": {"高め", "普通", "低め", ""},
+    "next_step": {"次に進めたい", "保留", "辞退", ""},
+}
+
+
+def test_cases_use_only_choices_the_form_offers():
+    cases = load_cases()
+    assert len({case["id"] for case in cases}) == len(cases)
+    for case in cases:
+        for key, want in case["expect"].items():
+            assert want in CHOICES[key], case["id"]
+
+
+def test_score_counts_matches_and_failed_requests():
+    case = {"expect": {"aspiration": "高め"}, "mentions": {"concern": ["給与"]}}
+    assert score(case, {"aspiration": "高め", "concern": "特になし"}) == [
+        ("aspiration=", True),
+        ("concern~給与", False),
+    ]
+    assert not any(done for _, done in score(case, None))

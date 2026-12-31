@@ -26,6 +26,8 @@ Single-user local app: record casual interviews and feedback, and think them thr
 2. Add or update a test for each spec scenario.
 3. Finish only when `npm run verify` passes. Never weaken a check or delete a test to get there.
 
+Improvement laps follow the `improve-loop` skill and `docs/loop/`.
+
 ## Rules
 
 - `frontend/` imports only types from `backend/`.
