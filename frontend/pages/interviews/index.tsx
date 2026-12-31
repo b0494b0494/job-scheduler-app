@@ -15,6 +15,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { errorText } from '../../utils/errorText';
 import { trpc } from '../../utils/trpc';
 
 export default function InterviewsPage() {
@@ -65,14 +66,14 @@ export default function InterviewsPage() {
           話し始める
         </Button>
       </Paper>
-      {create.error && <Alert severity="error">{create.error.message}</Alert>}
+      {create.error && <Alert severity="error">{errorText(create.error)}</Alert>}
 
       {isLoading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
           <CircularProgress />
         </Box>
       )}
-      {error && <Alert severity="error">{error.message}</Alert>}
+      {error && <Alert severity="error">{errorText(error)}</Alert>}
       {interviews?.length === 0 && <Alert severity="info">まだ面談がありません。</Alert>}
 
       <List>
