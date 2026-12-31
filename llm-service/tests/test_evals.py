@@ -1,5 +1,6 @@
 from evals.chat import score as chat_score
 from evals.classify import CASES, load_cases, score
+from evals.rephrase import score as rephrase_score
 
 # the values the form offers; "" means the text gives no signal
 CHOICES = {
@@ -29,3 +30,10 @@ def test_chat_score_wants_one_short_question():
     assert all(ok for _, ok in chat_score("どの点が気になりましたか？"))
     failed = [name for name, ok in chat_score("**なぜ？**\nどうして？それは") if not ok]
     assert failed == ["question", "single", "plain"]
+
+
+def test_rephrase_score_rejects_an_employers_voice():
+    case = {"intent": ["保留"], "facts": ["給与"]}
+    assert all(ok for _, ok in rephrase_score(case, "給与が不明なので保留にしたい。"))
+    failed = [name for name, ok in rephrase_score(case, "採用を見送らせていただきます。") if not ok]
+    assert failed == ["viewpoint", "intent", "facts"]
