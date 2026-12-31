@@ -1,5 +1,5 @@
-venv/
-models/
-__pycache__/
-*.pyc
+.venv
+__pycache__
 .env
+.env.*
+models

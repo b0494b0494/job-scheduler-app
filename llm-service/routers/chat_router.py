@@ -1,24 +1,28 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from services.llm_service import call_llm
+
 from prompts.chat import CHAT_SYSTEM_PROMPT
+from services.llm_service import call_llm
 
 router = APIRouter()
+
 
 class ChatMessage(BaseModel):
     sender: str
     text: str
 
+
 class ChatRequest(BaseModel):
     messages: list[ChatMessage]
+
 
 @router.post("/chat")
 async def chat(request: ChatRequest):
     system_prompt = CHAT_SYSTEM_PROMPT
-    
+
     conversation_history = ""
     for msg in request.messages:
-        if msg.sender == 'user':
+        if msg.sender == "user":
             conversation_history += f"ユーザー: {msg.text}\n"
         else:
             conversation_history += f"アシスタント: {msg.text}\n"
@@ -37,4 +41,6 @@ async def chat(request: ChatRequest):
 
     except Exception as e:
         print(f"Error during LLM chat: {e}")
-        raise HTTPException(status_code=500, detail=f"LLMチャット中にエラーが発生しました: {e}")
+        raise HTTPException(
+            status_code=500, detail=f"LLMチャット中にエラーが発生しました: {e}"
+        ) from e

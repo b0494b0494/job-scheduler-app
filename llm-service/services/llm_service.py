@@ -1,10 +1,12 @@
 import os
+import traceback  # tracebackモジュールをインポート
+
 import httpx
 from fastapi import HTTPException
-from opentelemetry import trace # OpenTelemetryのインポート
-import traceback # tracebackモジュールをインポート
+from opentelemetry import trace  # OpenTelemetryのインポート
 
-LLM_SERVER_URL = os.getenv("LLM_SERVER_URL", "http://llama-server:8000") # LLMサーバーのURL
+LLM_SERVER_URL = os.getenv("LLM_SERVER_URL", "http://llama-server:8000")  # LLMサーバーのURL
+
 
 async def load_llm_model():
     # LLMサーバーのURLが設定されていることを確認する
@@ -13,9 +15,10 @@ async def load_llm_model():
     print(f"LLM server URL set to: {LLM_SERVER_URL}")
     # サーバーが利用可能か簡単なヘルスチェックを行うことも可能だが、ここでは省略
 
+
 async def call_llm(prompt: str, max_tokens: int, stop: list, temperature: float):
-    tracer = trace.get_tracer(__name__) # トレーサーを取得
-    with tracer.start_as_current_span("call_llm_server") as span: # 新しいスパンを開始
+    tracer = trace.get_tracer(__name__)  # トレーサーを取得
+    with tracer.start_as_current_span("call_llm_server") as span:  # 新しいスパンを開始
         span.set_attribute("input.value", prompt)
         span.set_attribute("llm.max_tokens", max_tokens)
         span.set_attribute("llm.temperature", temperature)
@@ -31,11 +34,11 @@ async def call_llm(prompt: str, max_tokens: int, stop: list, temperature: float)
                         "temperature": temperature,
                         "echo": False,
                     },
-                    timeout=60.0 # タイムアウトを設定
+                    timeout=60.0,  # タイムアウトを設定
                 )
-                response.raise_for_status() # HTTPエラーが発生した場合に例外を発生させる
+                response.raise_for_status()  # HTTPエラーが発生した場合に例外を発生させる
                 output = response.json()
-                
+
                 # LLMからの応答を属性として記録
                 completion_text = output["choices"][0]["text"].strip()
                 span.set_attribute("output.value", completion_text)
@@ -46,16 +49,23 @@ async def call_llm(prompt: str, max_tokens: int, stop: list, temperature: float)
             print(f"Response content: {e.response.text}")
             span.set_attribute("error", True)
             span.set_attribute("error.message", e.response.text)
-            raise HTTPException(status_code=e.response.status_code, detail=f"LLMサーバーからエラー応答: {e.response.text}")
+            raise HTTPException(
+                status_code=e.response.status_code,
+                detail=f"LLMサーバーからエラー応答: {e.response.text}",
+            ) from e
         except httpx.RequestError as e:
             print(f"General httpx.RequestError: {e}")
             traceback.print_exc()
             span.set_attribute("error", True)
             span.set_attribute("error.message", str(e))
-            raise HTTPException(status_code=500, detail=f"LLMサーバーへのリクエスト中にエラーが発生しました: {e}")
+            raise HTTPException(
+                status_code=500, detail=f"LLMサーバーへのリクエスト中にエラーが発生しました: {e}"
+            ) from e
         except Exception as e:
             print(f"General exception: {e}")
             traceback.print_exc()
             span.set_attribute("error", True)
             span.set_attribute("error.message", str(e))
-            raise HTTPException(status_code=500, detail=f"LLM呼び出し中に予期せぬエラーが発生しました: {e}")
+            raise HTTPException(
+                status_code=500, detail=f"LLM呼び出し中に予期せぬエラーが発生しました: {e}"
+            ) from e

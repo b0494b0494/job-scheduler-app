@@ -19,5 +19,5 @@ This project integrates OpenTelemetry for distributed tracing, metrics, and logs
 ## Usage
 
 - **Frontend Application**: [http://localhost:3000](http://localhost:3000)
-- **Backend API**: [http://localhost:5000](http://localhost:5000)
+- **Backend API**: [http://localhost:3001/trpc](http://localhost:3001/trpc)
 - **LLM Service**: [http://localhost:8000](http://localhost:8000)

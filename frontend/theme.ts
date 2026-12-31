@@ -5,7 +5,7 @@ const theme = createTheme({
     mode: 'dark', // ダークモードに設定
     background: {
       default: '#121212', // より暗い背景
-      paper: '#212121',   // カードなどの背景を少し明るいグレーに
+      paper: '#212121', // カードなどの背景を少し明るいグレーに
     },
     primary: {
       main: '#82b1ff', // 明るい青（ダークテーマ向け）
@@ -58,69 +58,69 @@ const theme = createTheme({
       },
     },
     MuiTextField: {
-        defaultProps: {
-            variant: 'outlined',
-        },
-        styleOverrides: {
-            root: {
-                '& .MuiOutlinedInput-root': {
-                    '& fieldset': {
-                        borderColor: 'rgba(255, 255, 255, 0.23)', // アウトラインの色を調整
-                    },
-                    '&:hover fieldset': {
-                        borderColor: 'rgba(255, 255, 255, 0.5)',
-                    },
-                    '&.Mui-focused fieldset': {
-                        borderColor: '#82b1ff', // フォーカス時の色
-                    },
-                },
+      defaultProps: {
+        variant: 'outlined',
+      },
+      styleOverrides: {
+        root: {
+          '& .MuiOutlinedInput-root': {
+            '& fieldset': {
+              borderColor: 'rgba(255, 255, 255, 0.23)', // アウトラインの色を調整
             },
+            '&:hover fieldset': {
+              borderColor: 'rgba(255, 255, 255, 0.5)',
+            },
+            '&.Mui-focused fieldset': {
+              borderColor: '#82b1ff', // フォーカス時の色
+            },
+          },
         },
+      },
     },
     MuiCard: {
-        styleOverrides: {
-            root: {
-                boxShadow: '0 4px 12px rgba(0,0,0,0.4)', // ダークテーマ向けに影を強調
-            }
-        }
+      styleOverrides: {
+        root: {
+          boxShadow: '0 4px 12px rgba(0,0,0,0.4)', // ダークテーマ向けに影を強調
+        },
+      },
     },
     MuiPaper: {
-        styleOverrides: {
-            root: {
-                boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
-            }
-        }
+      styleOverrides: {
+        root: {
+          boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
+        },
+      },
     },
     MuiChip: {
-        styleOverrides: {
-            root: {
-                fontWeight: 'bold',
-            },
-            filledSuccess: {
-                backgroundColor: '#4caf50', // 成功チップの色を調整
-                color: '#fff',
-            },
-            filledWarning: {
-                backgroundColor: '#ff9800', // 警告チップの色を調整
-                color: '#fff',
-            },
-            filledError: {
-                backgroundColor: '#f44336', // エラーチップの色を調整
-                color: '#fff',
-            },
-            filledPrimary: {
-                backgroundColor: '#2196f3', // プライマリーチップの色を調整
-                color: '#fff',
-            },
-            filledInfo: {
-                backgroundColor: '#03a9f4', // インフォチップの色を調整
-                color: '#fff',
-            },
-            filledSecondary: {
-                backgroundColor: '#9c27b0', // セカンダリーチップの色を調整
-                color: '#fff',
-            },
+      styleOverrides: {
+        root: {
+          fontWeight: 'bold',
+          '&.MuiChip-filled.MuiChip-colorSuccess': {
+            backgroundColor: '#4caf50', // 成功チップの色を調整
+            color: '#fff',
+          },
+          '&.MuiChip-filled.MuiChip-colorWarning': {
+            backgroundColor: '#ff9800', // 警告チップの色を調整
+            color: '#fff',
+          },
+          '&.MuiChip-filled.MuiChip-colorError': {
+            backgroundColor: '#f44336', // エラーチップの色を調整
+            color: '#fff',
+          },
+          '&.MuiChip-filled.MuiChip-colorPrimary': {
+            backgroundColor: '#2196f3', // プライマリーチップの色を調整
+            color: '#fff',
+          },
+          '&.MuiChip-filled.MuiChip-colorInfo': {
+            backgroundColor: '#03a9f4', // インフォチップの色を調整
+            color: '#fff',
+          },
+          '&.MuiChip-filled.MuiChip-colorSecondary': {
+            backgroundColor: '#9c27b0', // セカンダリーチップの色を調整
+            color: '#fff',
+          },
         },
+      },
     },
   },
 });
