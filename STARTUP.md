@@ -18,15 +18,17 @@ docker compose exec -T db pg_dump -U postgres job_scheduler > ~/job_scheduler_ba
 
 ## Backend, database and LLM services
 
+On a Mac, follow "Model on a Mac" below instead of the plain command.
+
 ```bash
 docker compose up --build -d
 ```
 
 Database migrations run when the backend container starts.
 
-## Faster model on a Mac
+## Model on a Mac
 
-Docker on macOS cannot use the GPU. To use it, run llama.cpp on the Mac (`brew install llama.cpp`):
+Docker on macOS cannot use the GPU. On an 8 GB M2 the model in a container took about 6 minutes to load, and every reply exceeded the 60 second limit. Instead, run llama.cpp on the Mac (`brew install llama.cpp`):
 
 ```bash
 llama-server -m llm-service/models/Qwen3.5-4B-Q4_K_M.gguf --host 127.0.0.1 --port 8001 -c 4096
