@@ -14,8 +14,8 @@ import httpx
 CASES = Path(__file__).with_name("classify_cases.jsonl")
 
 
-def load_cases() -> list[dict]:
-    return [json.loads(line) for line in CASES.read_text(encoding="utf-8").splitlines() if line]
+def load_cases(path: Path = CASES) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
 def score(case: dict, result: dict | None) -> list[tuple[str, bool]]:
@@ -32,7 +32,8 @@ def main() -> None:
     url = os.getenv("LLM_SERVICE_URL", "http://localhost:8000")
     passed = total = errors = 0
     with httpx.Client(base_url=url, timeout=180) as client:
-        for case in load_cases():
+        path = Path(sys.argv[1]) if len(sys.argv) > 1 else CASES
+        for case in load_cases(path):
             started = time.monotonic()
             try:
                 response = client.post("/classify-feedback", json={"text": case["text"]})
