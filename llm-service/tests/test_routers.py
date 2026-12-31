@@ -3,7 +3,7 @@
 from unittest.mock import AsyncMock
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
 from routers import chat_router, feedback_router, rephrase_router
@@ -70,3 +70,9 @@ def test_chat_keeps_the_roles_in_order(monkeypatch):
     messages = llm.call_args.args[0]
     assert [m["role"] for m in messages] == ["system", "user", "assistant", "user"]
     assert messages[-1]["content"] == "配属"
+
+
+def test_keeps_the_status_of_a_model_that_is_not_ready(monkeypatch):
+    client, _ = client_for(chat_router, monkeypatch, HTTPException(status_code=503))
+    response = client.post("/chat", json={"messages": [{"sender": "user", "text": "迷う"}]})
+    assert response.status_code == 503

@@ -79,6 +79,8 @@ async def classify_feedback(request: TextClassificationRequest):
 
         return response_data
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Error during LLM classification: {e}")
         span.set_attribute("error", True)

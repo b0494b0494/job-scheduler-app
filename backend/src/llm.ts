@@ -1,3 +1,4 @@
+import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { timed } from './timing.js';
 
@@ -29,6 +30,12 @@ export function createLlmClient(
       // llm-service may call the model twice (60s each) for one request
       signal: AbortSignal.timeout(150_000),
     });
+    if (response.status === 503) {
+      throw new TRPCError({
+        code: 'SERVICE_UNAVAILABLE',
+        message: 'モデルを準備中です。少し待ってから、もう一度送ってください。',
+      });
+    }
     if (!response.ok) {
       throw new Error(`LLM service ${path} failed with status ${response.status}`);
     }

@@ -3,6 +3,8 @@
 import asyncio
 
 import httpx
+import pytest
+from fastapi import HTTPException
 
 from services import llm_service
 
@@ -39,3 +41,13 @@ def test_logs_the_time_without_what_was_said(monkeypatch, capsys):
     assert line.startswith("timing model-server ")
     assert line.endswith("model 1500ms ok")
     assert "秘密" not in line and "返答" not in line
+
+
+def test_reports_an_unreachable_model_server_as_503(monkeypatch):
+    async def post(self, url, json, timeout):
+        raise httpx.ConnectError("refused")
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(llm_service.call_llm("面談", max_tokens=10, temperature=0.0))
+    assert error.value.status_code == 503

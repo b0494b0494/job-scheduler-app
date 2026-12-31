@@ -61,6 +61,10 @@ async def call_llm(prompt: str | list[dict], max_tokens: int, temperature: float
                 status_code=e.response.status_code,
                 detail=f"LLMサーバーからエラー応答: {e.response.text}",
             ) from e
+        except httpx.ConnectError as e:
+            span.set_attribute("error", True)
+            span.set_attribute("error.message", str(e))
+            raise HTTPException(status_code=503, detail="モデルサーバーに接続できません。") from e
         except httpx.RequestError as e:
             print(f"General httpx.RequestError: {e}")
             traceback.print_exc()
