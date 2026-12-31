@@ -19,3 +19,11 @@ cd llm-service && uv run python -m evals.classify
 ```bash
 cd llm-service && uv run python -m evals.classify evals/classify_holdout.jsonl
 ```
+
+## 壁打ちの返答の形
+
+`chat_cases.jsonl`(調整用)と `chat_holdout.jsonl`(確認用)の返答が、短い質問1つになっているかを見ます。質問の良し悪しは測りません。
+
+```bash
+cd llm-service && uv run python -m evals.chat
+```

@@ -1,3 +1,4 @@
+from evals.chat import score as chat_score
 from evals.classify import CASES, load_cases, score
 
 # the values the form offers; "" means the text gives no signal
@@ -22,3 +23,9 @@ def test_score_counts_matches_and_failed_requests():
         ("concern~給与", False),
     ]
     assert not any(done for _, done in score(case, None))
+
+
+def test_chat_score_wants_one_short_question():
+    assert all(ok for _, ok in chat_score("どの点が気になりましたか？"))
+    failed = [name for name, ok in chat_score("**なぜ？**\nどうして？それは") if not ok]
+    assert failed == ["question", "single", "plain"]
