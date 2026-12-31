@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import traceback  # tracebackモジュールをインポート
 
 import httpx
@@ -25,6 +26,9 @@ async def call_llm(prompt: str | list[dict], max_tokens: int, temperature: float
         span.set_attribute("llm.max_tokens", max_tokens)
         span.set_attribute("llm.temperature", temperature)
 
+        started = time.perf_counter()
+        model = "-"  # what the model server says it spent computing
+        outcome = "failed"
         try:
             async with httpx.AsyncClient() as client:
                 response = await client.post(
@@ -44,6 +48,9 @@ async def call_llm(prompt: str | list[dict], max_tokens: int, temperature: float
                 completion_text = (output["choices"][0]["message"]["content"] or "").strip()
                 span.set_attribute("output.value", completion_text)
 
+                if timings := output.get("timings"):
+                    model = f"{timings['prompt_ms'] + timings['predicted_ms']:.0f}ms"
+                outcome = "ok"
                 return completion_text
         except httpx.HTTPStatusError as e:
             print(f"Status code: {e.response.status_code}")
@@ -70,3 +77,6 @@ async def call_llm(prompt: str | list[dict], max_tokens: int, temperature: float
             raise HTTPException(
                 status_code=500, detail=f"LLM呼び出し中に予期せぬエラーが発生しました: {e}"
             ) from e
+        finally:
+            elapsed = (time.perf_counter() - started) * 1000
+            print(f"timing model-server {elapsed:.0f}ms model {model} {outcome}", flush=True)

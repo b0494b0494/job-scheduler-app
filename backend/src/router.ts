@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import type { Db } from './db.js';
+import { timed } from './timing.js';
 import { publicProcedure, router } from './trpc.js';
 
 const notFound = () => new TRPCError({ code: 'NOT_FOUND' });
@@ -127,11 +128,13 @@ export const appRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const interview = await findWithMessages(ctx.db, input.id);
+      const interview = await timed('db read', () => findWithMessages(ctx.db, input.id));
       if (!interview) throw notFound();
 
       // saved before the LLM call, so the user's words survive a failure
-      await ctx.db.Message.create({ interviewId: input.id, sender: 'user', text: input.text });
+      await timed('db save user', () =>
+        ctx.db.Message.create({ interviewId: input.id, sender: 'user', text: input.text }),
+      );
 
       let reply: string;
       if (input.mode === 'analyze') {
@@ -148,7 +151,9 @@ export const appRouter = router({
         reply = response.reply;
       }
 
-      await ctx.db.Message.create({ interviewId: input.id, sender: 'llm', text: reply });
+      await timed('db save reply', () =>
+        ctx.db.Message.create({ interviewId: input.id, sender: 'llm', text: reply }),
+      );
       return { reply };
     }),
   summarizeInterview: publicProcedure
