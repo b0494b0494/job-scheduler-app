@@ -7,16 +7,17 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "postinstall": "prisma generate"
+    "test": "vitest run --dir test",
+    "test:db": "vitest run --dir harness",
+    "contract": "prisma contract emit"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
+    "@prisma/orm-postgres": "^8.0.1",
+    "@prisma/prisma7": "^7.10.1",
     "@trpc/server": "^11.37.2",
     "cors": "^2.8.6",
     "express": "^5.3.0",
-    "prisma": "^7.10.1",
+    "prisma": "^8.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -26,5 +27,6 @@
     "tsx": "^4.23.18",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
-  }
+  },
+  "type": "module"
 }

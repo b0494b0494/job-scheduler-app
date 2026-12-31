@@ -1,16 +1,13 @@
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '@prisma/client';
 import * as trpcExpress from '@trpc/server/adapters/express';
 import cors from 'cors';
 import express from 'express';
-import { createLlmClient } from './llm';
-import { appRouter } from './router';
+import { createDb } from './db.js';
+import { createLlmClient } from './llm.js';
+import { appRouter } from './router.js';
 
 const app = express();
 const apiEndpoint = '/trpc';
-const db = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
+const { db } = createDb(process.env.DATABASE_URL);
 const llm = createLlmClient();
 
 app.use(express.json());

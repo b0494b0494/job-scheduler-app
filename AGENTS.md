@@ -13,7 +13,11 @@ Single-user local app: record casual interviews and feedback, and think them thr
 
 ## Commands
 
-- `npm run verify` : the one gate (lint, types, tests, specs, build, Python). Same as CI.
+- `npm run verify` : the one gate (lint, types, tests, specs, build, database harness, Python). Same as CI.
+- `npm run harness` : every database procedure against a throwaway PostgreSQL, plus the backend
+  image. Needs Docker; part of `verify`.
+- After editing `schema.prisma`: `prisma7 migrate dev` (in `backend/`), then
+  `npm run contract -w backend` and commit `backend/src/prisma/`.
 - `npm run format` : apply Biome formatting and safe fixes.
 - `npm test` : backend tests. Python: `uv run pytest` in `llm-service/`.
 - `docker compose up --build -d` then `npm run dev -w frontend` : run the app (see `STARTUP.md`).

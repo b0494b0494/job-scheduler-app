@@ -1,8 +1,8 @@
-import type { PrismaClient } from '@prisma/client';
 import { initTRPC } from '@trpc/server';
-import type { LlmClient } from './llm';
+import type { Db } from './db.js';
+import type { LlmClient } from './llm.js';
 
-export type Context = { db: PrismaClient; llm: LlmClient };
+export type Context = { db: Db; llm: LlmClient };
 
 export const t = initTRPC.context<Context>().create();
 

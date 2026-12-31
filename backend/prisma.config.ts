@@ -1,8 +1,17 @@
-import { defineConfig } from 'prisma/config';
+import {
+  defineConfig as ormConfig,
+  postgres15,
+  postgresDriver,
+  prisma7Schema,
+} from '@prisma/orm-postgres/config';
+import { definePrismaConfig } from 'prisma/config';
 
-export default defineConfig({
-  schema: 'prisma/schema.prisma',
-  migrations: { path: 'prisma/migrations' },
-  // `prisma generate` must work without a database, so an unset URL is allowed
-  datasource: { url: process.env.DATABASE_URL ?? '' },
+export default definePrismaConfig({
+  orm: ormConfig({
+    contract: prisma7Schema('prisma/schema.prisma', {
+      requiredCapabilities: [...postgres15, ...postgresDriver],
+    }),
+    output: 'src/prisma',
+    db: { connection: process.env.DATABASE_URL ?? '' },
+  }),
 });
