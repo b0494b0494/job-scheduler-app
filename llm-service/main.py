@@ -15,7 +15,7 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-from routers import analyze_router, chat_router, deep_dive_router, feedback_router, rephrase_router
+from routers import chat_router, deep_dive_router, feedback_router, rephrase_router
 from services.llm_service import load_llm_model
 
 OTLP_ENDPOINT = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://otel-collector:4317")
@@ -53,6 +53,5 @@ HTTPXClientInstrumentor().instrument()
 
 app.include_router(feedback_router.router)
 app.include_router(chat_router.router)
-app.include_router(analyze_router.router)
 app.include_router(rephrase_router.router)
 app.include_router(deep_dive_router.router)
