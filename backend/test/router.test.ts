@@ -148,6 +148,21 @@ describe('llm-assist', () => {
     });
   });
 
+  it('logs how long each step took, without what was said', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const { db, caller } = setup({ '/chat': { reply: '返事' } });
+    db.Interview.first.mockResolvedValue(row());
+    await caller.sendMessage({ id: 1, text: '秘密の話' });
+    const lines = log.mock.calls.map(([line]) => String(line));
+    log.mockRestore();
+    expect(lines.map((line) => line.replace(/ \d+ms/, ''))).toEqual([
+      'timing db read ok',
+      'timing db save user ok',
+      'timing llm /chat ok',
+      'timing db save reply ok',
+    ]);
+  });
+
   it('drops old messages but keeps the new one', async () => {
     const { db, caller, sentBody } = setup({ '/chat': { reply: 'はい' } });
     db.Interview.first.mockResolvedValue(row({ messages: [said('あ'.repeat(2000))] }));

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { timed } from './timing.js';
 
 const replySchema = z.object({ reply: z.string() });
 
@@ -17,7 +18,10 @@ export function createLlmClient(
   baseUrl = process.env.LLM_SERVICE_URL ?? 'http://localhost:8000',
   fetchImpl: typeof fetch = fetch,
 ) {
-  async function post<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
+  const post = <T>(path: string, body: unknown, schema: z.ZodType<T>) =>
+    timed(`llm ${path}`, () => send(path, body, schema));
+
+  async function send<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
     const response = await fetchImpl(`${baseUrl}${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
