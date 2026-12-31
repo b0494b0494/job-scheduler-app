@@ -81,8 +81,6 @@ An interactive assistant feature to help users deepen their thoughts.
   1.  `POST /chat/rephrase`: one model call in `routers/rephrase_router.py`.
   2.  `POST /chat/deep_dive_questions`: questions about the rephrased text.
 
-`POST /chat/analyze` exists in the LLM Service but is not used.
-
 ### 4.3. Conversation storage
 
 The backend saves the user's message before calling the LLM and the reply after it. Only the newest 3000 characters of a conversation are sent to the model; everything is kept in the database. Classification uses what the user said and fills only empty fields.

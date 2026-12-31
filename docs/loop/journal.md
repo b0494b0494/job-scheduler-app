@@ -198,3 +198,9 @@
 - 対象: backlog 13
 - 変えたこと: `TROUBLESHOOTING.md` を今の構成に合わせて書き直した(llama-cpp-python の記述を削除)
 - 確認: 文書のみ。何も起動していない
+
+## 2027-01-01 (使っていない /chat/analyze を削除)
+
+- 対象: backlog 7
+- 変えたこと: llm-service の `/chat/analyze` とそのプロンプトを削除。分析モードは `rephrase` と `deep_dive_questions` を使う
+- 確認: 使っている箇所がないことを検索で確かめ、ruff と pytest。Docker を使う確認は CI で行う
