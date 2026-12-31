@@ -17,7 +17,8 @@
     "build": "npm run build --workspaces",
     "spec:validate": "openspec validate --all --strict",
     "check": "npm run lint && npm run typecheck && npm test && npm run spec:validate",
-    "verify": "scripts/verify.sh"
+    "verify": "scripts/verify.sh",
+    "harness": "scripts/harness.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
@@ -25,6 +26,8 @@
   },
   "overrides": {
     "effect": "^3.22.6",
-    "mysql2": "^3.25.0"
+    "mysql2": "^3.25.0",
+    "glob": "^15.0.20",
+    "tar": "^8.2.3"
   }
 }
