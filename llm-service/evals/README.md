@@ -11,3 +11,11 @@ cd llm-service && uv run python -m evals.classify
 - 出力はモデルの揺れがあるので、比較するときは3回実行して見比べます。
 - 語の一致は簡易な指標です。点数だけでなく、実際の出力も読んでください。
 - 結果は、使ったモデル名と一緒に `docs/loop/journal.md` に残します。
+
+## 確認用のケース
+
+`classify_holdout.jsonl` は、プロンプトの調整が6件だけに合っていないかを見るためのものです。このファイルの結果を見て文面を直さないでください。
+
+```bash
+cd llm-service && uv run python -m evals.classify evals/classify_holdout.jsonl
+```
