@@ -5,7 +5,7 @@ services:
       dockerfile: backend/Dockerfile
     container_name: job_scheduler_backend
     ports:
-      - "3001:3001" # tRPCサーバーのポート
+      - "127.0.0.1:3001:3001" # tRPCサーバーのポート
     depends_on:
       db:
         condition: service_healthy
@@ -20,7 +20,7 @@ services:
       context: ./llm-service
     container_name: job_scheduler_llm_service
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./llm-service:/app
     depends_on:
@@ -47,7 +47,7 @@ services:
       dockerfile: Dockerfile.llama-server # 新しいDockerfileを使用
     container_name: job_scheduler_llama_server
     ports:
-      - "8001:8000" # LLMサーバーのポートを8001にマッピング
+      - "127.0.0.1:8001:8000" # LLMサーバーのポートを8001にマッピング
     volumes:
       - ./llm-service/models:/app/models # モデルディレクトリをマウント
     environment:
@@ -61,7 +61,7 @@ services:
     image: postgres:14
     container_name: job_scheduler_db
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -82,8 +82,8 @@ services:
     volumes:
       - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml
     ports:
-      - "4317:4317" # OTLP gRPC receiver
-      - "4318:4318" # OTLP HTTP receiver
+      - "127.0.0.1:4317:4317" # OTLP gRPC receiver
+      - "127.0.0.1:4318:4318" # OTLP HTTP receiver
     networks:
       - app_network
 
@@ -91,7 +91,7 @@ services:
     image: arizephoenix/phoenix:latest
     container_name: phoenix
     ports:
-      - "6006:6006" # UI and OTLP HTTP collector
+      - "127.0.0.1:6006:6006" # UI and OTLP HTTP collector
     networks:
       - app_network
 

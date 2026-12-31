@@ -2,14 +2,18 @@ import json
 
 from fastapi import APIRouter, HTTPException
 from opentelemetry import trace
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from prompts.classify_feedback import CLASSIFY_FEEDBACK_PROMPT
 from services.llm_service import call_llm
 
 router = APIRouter()
 
-CHOICES = {"aspiration": ("高め", "普通", "低め"), "next_step": ("次に進めたい", "保留", "辞退")}
+# 画面の選択欄と同じ値
+CHOICES = {
+    "aspiration": ("高め", "普通", "低め"),
+    "next_step": ("次に進めたい", "保留", "辞退"),
+}
 
 
 class TextClassificationRequest(BaseModel):
@@ -23,6 +27,11 @@ class FeedbackClassificationResponse(BaseModel):
     aspiration: str = ""
     next_step: str = ""
     other: str = ""
+
+    @field_validator("aspiration", "next_step", mode="before")
+    @classmethod
+    def keep_known_choice(cls, value, info):
+        return value if value in CHOICES[info.field_name] else ""
 
 
 @router.post("/classify-feedback")
@@ -65,10 +74,6 @@ async def classify_feedback(request: TextClassificationRequest):
             ) from e
 
         response_data = FeedbackClassificationResponse(**classification_result)
-        # the form only offers these; anything else is left for the user to pick
-        for field, choices in CHOICES.items():
-            if getattr(response_data, field) not in choices:
-                setattr(response_data, field, "")
 
         # エンドポイントの最終的な出力を記録
         span.set_attribute("output.value", response_data.model_dump_json())
