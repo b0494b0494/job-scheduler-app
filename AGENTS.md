@@ -38,5 +38,4 @@ Improvement laps follow the `improve-loop` skill and `docs/loop/`.
 
 ## Known gaps
 
-- `/feedbacks/new` has no way to choose a schedule, so its form stays disabled.
 - No end-to-end test runs the app against a real database or model.
