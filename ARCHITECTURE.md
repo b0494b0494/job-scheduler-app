@@ -78,7 +78,7 @@ An interactive assistant feature to help users deepen their thoughts.
 
 - **Purpose:** The LLM restructures long text and asks questions about it.
 - **Internal Process:** The backend's `sendMessage` procedure (mode `analyze`) calls two LLM Service endpoints in order and combines the replies:
-  1.  `POST /chat/rephrase`: a two-node LangGraph workflow in `routers/rephrase_router.py`.
+  1.  `POST /chat/rephrase`: one model call in `routers/rephrase_router.py`.
   2.  `POST /chat/deep_dive_questions`: questions about the rephrased text.
 
 `POST /chat/analyze` exists in the LLM Service but is not used.

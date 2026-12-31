@@ -8,7 +8,7 @@ Single-user local app: record casual interviews and feedback, and think them thr
 | -------------- | ---------------------------------------------- |
 | `frontend/`    | Next.js (pages router), MUI, tRPC client       |
 | `backend/`     | Express + tRPC + Prisma (PostgreSQL)           |
-| `llm-service/` | FastAPI + LangGraph in front of llama.cpp      |
+| `llm-service/` | FastAPI in front of llama.cpp                  |
 | `openspec/`    | Specs (current behaviour) and change proposals |
 
 ## Commands
