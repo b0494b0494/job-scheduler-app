@@ -24,11 +24,12 @@ def test_chat_sends_the_history(monkeypatch):
     assert llm.call_args.args[0][-1] == {"role": "user", "content": "迷う"}
 
 
-def test_rephrase_refines_the_first_draft(monkeypatch):
-    client, llm = client_for(rephrase_router, monkeypatch, "下書き", "清書")
+def test_rephrase_asks_the_model_once(monkeypatch):
+    client, llm = client_for(rephrase_router, monkeypatch, "清書")
     response = client.post("/chat/rephrase", json={"text": "元の文"})
     assert response.json() == {"reply": "清書"}
-    assert "下書き" in llm.call_args_list[1].args[0]
+    assert llm.await_count == 1
+    assert "元の文" in llm.call_args.args[0]
 
 
 @pytest.mark.parametrize(
