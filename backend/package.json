@@ -7,8 +7,9 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "postinstall": "prisma generate"
+    "test": "vitest run --dir test",
+    "postinstall": "prisma generate",
+    "test:db": "vitest run --dir harness"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

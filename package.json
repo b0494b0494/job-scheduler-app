@@ -17,7 +17,8 @@
     "build": "npm run build --workspaces",
     "spec:validate": "openspec validate --all --strict",
     "check": "npm run lint && npm run typecheck && npm test && npm run spec:validate",
-    "verify": "scripts/verify.sh"
+    "verify": "scripts/verify.sh",
+    "harness": "scripts/harness.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
