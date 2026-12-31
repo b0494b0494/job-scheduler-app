@@ -27,3 +27,11 @@ cd llm-service && uv run python -m evals.classify evals/classify_holdout.jsonl
 ```bash
 cd llm-service && uv run python -m evals.chat
 ```
+
+## 分析の再構成
+
+`rephrase_cases.jsonl`(調整用)と `rephrase_holdout.jsonl`(確認用)で、書き手の視点、意向、要点が残るかを見ます。単語の有無を見るだけです。
+
+```bash
+cd llm-service && uv run python -m evals.rephrase
+```
