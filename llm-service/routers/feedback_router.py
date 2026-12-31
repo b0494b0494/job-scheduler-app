@@ -48,7 +48,6 @@ async def classify_feedback(request: TextClassificationRequest):
         generated_text = await call_llm(
             prompt,
             max_tokens=500,
-            stop=["```"],
             temperature=0.1,
         )
 

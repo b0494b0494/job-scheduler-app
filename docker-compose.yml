@@ -27,7 +27,7 @@ services:
       - llama-server
       - otel-collector # otel-collectorに依存
     environment:
-      LLM_SERVER_URL: http://llama-server:8000 # LLMサーバーのURL
+      LLM_SERVER_URL: ${LLM_SERVER_URL:-http://llama-server:8000} # LLMサーバーのURL
     networks:
       - app_network
     develop:
@@ -42,18 +42,14 @@ services:
           path: ./llm-service/uv.lock
 
   llama-server:
-    build:
-      context: ./llm-service
-      dockerfile: Dockerfile.llama-server # 新しいDockerfileを使用
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:70418097fb0c345b461a32359a2ac0273e7bf455180037ee4ebc0952dbe220c2
     container_name: job_scheduler_llama_server
+    command:
+      ["-m", "/models/Qwen3.5-4B-Q4_K_M.gguf", "--host", "0.0.0.0", "--port", "8000", "-c", "4096"]
     ports:
       - "127.0.0.1:8001:8000" # LLMサーバーのポートを8001にマッピング
     volumes:
-      - ./llm-service/models:/app/models # モデルディレクトリをマウント
-    environment:
-      MODEL_PATH: /app/models/mistral-7b-instruct-v0.2.Q2_K.gguf # 使用するモデルのパス
-      N_GPU_LAYERS: -1 # GPUレイヤー数 (必要に応じて調整)
-      N_CTX: 4096 # コンテキスト長 (必要に応じて調整)
+      - ./llm-service/models:/models:ro
     networks:
       - app_network
 

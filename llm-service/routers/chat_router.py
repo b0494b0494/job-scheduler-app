@@ -18,22 +18,15 @@ class ChatRequest(BaseModel):
 
 @router.post("/chat")
 async def chat(request: ChatRequest):
-    system_prompt = CHAT_SYSTEM_PROMPT
-
-    conversation_history = ""
+    messages = [{"role": "system", "content": CHAT_SYSTEM_PROMPT}]
     for msg in request.messages:
-        if msg.sender == "user":
-            conversation_history += f"ユーザー: {msg.text}\n"
-        else:
-            conversation_history += f"アシスタント: {msg.text}\n"
-
-    prompt = f"{system_prompt}{conversation_history}アシスタント:"
+        role = "user" if msg.sender == "user" else "assistant"
+        messages.append({"role": role, "content": msg.text})
 
     try:
         llm_reply = await call_llm(
-            prompt,
+            messages,
             max_tokens=500,
-            stop=["ユーザー:", "アシスタント:", "\n\n"],
             temperature=0.7,
         )
         print(f"LLM Reply: {llm_reply}")

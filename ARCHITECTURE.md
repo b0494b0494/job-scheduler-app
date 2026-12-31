@@ -61,7 +61,7 @@ The LLM Service provides the following two main functionalities:
 
 - **Purpose:** Automatically classifies user-entered feedback text into predefined categories (e.g., impressions, strengths, concerns, motivation, next steps, others) and returns it in a structured JSON format.
 - **API Endpoint:** `POST /classify-feedback`
-- **LLM Model:** `mistral-7b-instruct-v0.2.Q2_K.gguf` (GGUF format)
+- **LLM Model:** `Qwen3.5-4B-Q4_K_M.gguf` (GGUF format), served by llama.cpp. `call_llm` uses the chat completions API with thinking disabled.
 - **Internal Process:** Calls the LLM server via the `call_llm` function in `services/llm_service.py` and uses prompts loaded from `prompts/classify_feedback.py`.
 
 ### 4.2. Brainstorming Feature (Chat)
