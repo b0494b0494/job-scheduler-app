@@ -21,7 +21,6 @@ async def analyze_chat(request: AnalyzeRequest):
         llm_reply = await call_llm(
             prompt,
             max_tokens=300,
-            stop=["\n\n"],
             temperature=0.7,
         )
         print(f"LLM Analyze Reply: {llm_reply}")

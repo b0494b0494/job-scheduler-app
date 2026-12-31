@@ -24,7 +24,7 @@ docker build -q -t jsa-harness-backend -f backend/Dockerfile . >/dev/null
 docker run -d --name "$name-app" --network "$name" -p 127.0.0.1::3001 \
   -e DATABASE_URL="postgresql://postgres:postgres@$name-db:5432/postgres" jsa-harness-backend >/dev/null
 app_port=$(docker port "$name-app" 3001 | head -1 | sed 's/.*://')
-if ! curl -sf --retry 30 --retry-delay 1 --retry-all-errors "http://127.0.0.1:$app_port/trpc/listInterviews" >/dev/null; then
+if ! curl -sf --retry 180 --retry-delay 1 --retry-all-errors "http://127.0.0.1:$app_port/trpc/listInterviews" >/dev/null; then
   docker logs "$name-app" >&2
   exit 1
 fi

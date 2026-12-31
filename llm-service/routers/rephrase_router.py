@@ -27,7 +27,6 @@ async def initial_rephrase_node(state: RephraseState) -> RephraseState:
         llm_reply = await call_llm(
             prompt,
             max_tokens=1000,
-            stop=["\n\n"],
             temperature=0.0,
         )
         span.set_attribute("output.value", llm_reply)
@@ -43,7 +42,6 @@ async def refine_rephrase_node(state: RephraseState) -> RephraseState:
         refined_reply = await call_llm(
             prompt,
             max_tokens=1000,  # Adjust as needed
-            stop=["\n\n"],
             temperature=0.0,
         )
         span.set_attribute("output.value", refined_reply)

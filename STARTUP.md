@@ -2,7 +2,7 @@
 
 Requires Node 26.15.1 (`.nvmrc`), Docker, and [uv](https://docs.astral.sh/uv/) for Python checks.
 
-Put the GGUF model in `llm-service/models/` (see `docker-compose.yml` for the file name).
+Download `Qwen3.5-4B-Q4_K_M.gguf` (about 3 GB, Apache-2.0) from [ggml-org/Qwen3.5-4B-GGUF](https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF) into `llm-service/models/`.
 
 ## Back up before upgrading
 
@@ -23,6 +23,20 @@ docker compose up --build -d
 ```
 
 Database migrations run when the backend container starts.
+
+## Faster model on a Mac
+
+Docker on macOS cannot use the GPU. To use it, run llama.cpp on the Mac (`brew install llama.cpp`):
+
+```bash
+llama-server -m llm-service/models/Qwen3.5-4B-Q4_K_M.gguf --host 127.0.0.1 --port 8001 -c 4096
+```
+
+Then, in another terminal, start the rest without the model server container:
+
+```bash
+LLM_SERVER_URL=http://host.docker.internal:8001 docker compose up --build -d --scale llama-server=0
+```
 
 ## Frontend
 

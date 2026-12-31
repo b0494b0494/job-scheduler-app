@@ -1,3 +1,4 @@
+import json
 import os
 import traceback  # tracebackモジュールをインポート
 
@@ -16,23 +17,23 @@ async def load_llm_model():
     # サーバーが利用可能か簡単なヘルスチェックを行うことも可能だが、ここでは省略
 
 
-async def call_llm(prompt: str, max_tokens: int, stop: list, temperature: float):
+async def call_llm(prompt: str | list[dict], max_tokens: int, temperature: float):
+    messages = [{"role": "user", "content": prompt}] if isinstance(prompt, str) else prompt
     tracer = trace.get_tracer(__name__)  # トレーサーを取得
     with tracer.start_as_current_span("call_llm_server") as span:  # 新しいスパンを開始
-        span.set_attribute("input.value", prompt)
+        span.set_attribute("input.value", json.dumps(messages, ensure_ascii=False))
         span.set_attribute("llm.max_tokens", max_tokens)
         span.set_attribute("llm.temperature", temperature)
 
         try:
             async with httpx.AsyncClient() as client:
                 response = await client.post(
-                    f"{LLM_SERVER_URL}/v1/completions",
+                    f"{LLM_SERVER_URL}/v1/chat/completions",
                     json={
-                        "prompt": prompt,
+                        "messages": messages,
                         "max_tokens": max_tokens,
-                        "stop": stop,
                         "temperature": temperature,
-                        "echo": False,
+                        "chat_template_kwargs": {"enable_thinking": False},
                     },
                     timeout=60.0,  # タイムアウトを設定
                 )
@@ -40,7 +41,7 @@ async def call_llm(prompt: str, max_tokens: int, stop: list, temperature: float)
                 output = response.json()
 
                 # LLMからの応答を属性として記録
-                completion_text = output["choices"][0]["text"].strip()
+                completion_text = (output["choices"][0]["message"]["content"] or "").strip()
                 span.set_attribute("output.value", completion_text)
 
                 return completion_text

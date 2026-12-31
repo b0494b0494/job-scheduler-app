@@ -1,4 +1,5 @@
-CLASSIFY_FEEDBACK_PROMPT = """[INST] 以下のフィードバックテキストを分析し、指定されたカテゴリに分類してJSON形式で出力してください。
+CLASSIFY_FEEDBACK_PROMPT = """[指示]
+以下のフィードバックテキストを分析し、指定されたカテゴリに分類してJSON形式で出力してください。
 
 [カテゴリ]
 - impression: 全体的な感想
@@ -37,6 +38,5 @@ JSON出力:
 フィードバックテキスト:
 {user_text}
 
-JSON出力: [/INST]
-```json
+JSON出力:
 """

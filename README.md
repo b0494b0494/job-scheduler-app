@@ -26,7 +26,7 @@ The project uses TypeScript 7 and npm workspaces, and manages Python dependencie
 - Node.js 26.15.1 (`.nvmrc`)
 - Docker
 - [uv](https://docs.astral.sh/uv/) (used for the Python checks)
-- Model file `llm-service/models/mistral-7b-instruct-v0.2.Q2_K.gguf` (not included in the repository)
+- Model file `llm-service/models/Qwen3.5-4B-Q4_K_M.gguf` (about 3 GB, not included in the repository; see [STARTUP.md](STARTUP.md))
 
 ## Getting started
 
