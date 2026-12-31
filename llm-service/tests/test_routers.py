@@ -60,3 +60,11 @@ def test_classify_keeps_only_known_choices(monkeypatch, generated, expected):
     client, _ = client_for(feedback_router, monkeypatch, generated)
     body = client.post("/classify-feedback", json={"text": "面談"}).json()
     assert (body["aspiration"], body["next_step"]) == expected
+
+
+def test_classify_prompt_uses_the_instruct_format(monkeypatch):
+    client, llm = client_for(feedback_router, monkeypatch, "{}")
+    client.post("/classify-feedback", json={"text": "面談"})
+    prompt = llm.call_args.args[0]
+    assert prompt.startswith("[INST] ")
+    assert prompt.index("面談") < prompt.index("[/INST]")
