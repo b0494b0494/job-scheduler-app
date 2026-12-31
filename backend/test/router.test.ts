@@ -168,6 +168,20 @@ describe('llm-assist', () => {
     expect(reply).toContain('1. 質問');
   });
 
+  it.each([
+    ['整理した文', '整理した文。'],
+    ['整理した文。', '整理した文。'],
+    ['どうする？', 'どうする？'],
+  ])('ends the rephrased %s with one mark', async (rephrased, ended) => {
+    const { db, caller } = setup({
+      '/chat/rephrase': { reply: rephrased },
+      '/chat/deep_dive_questions': { reply: '1. 質問' },
+    });
+    db.Interview.first.mockResolvedValue(row());
+    const { reply } = await caller.sendMessage({ id: 1, mode: 'analyze', text: '長い文' });
+    expect(reply).toBe(`こんな感じですね、${ended}\n\n1. 質問`);
+  });
+
   it('returns all six categories without saving them', async () => {
     const { db, caller, sentBody } = setup({ '/classify-feedback': { impression: '良い' } });
     db.Interview.first.mockResolvedValue(

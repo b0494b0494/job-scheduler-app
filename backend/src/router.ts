@@ -137,7 +137,9 @@ export const appRouter = router({
       if (input.mode === 'analyze') {
         const { reply: rephrased } = await ctx.llm.rephrase(input.text);
         const { reply: questions } = await ctx.llm.deepDive(rephrased);
-        reply = `こんな感じですね、${rephrased}。\n\n${questions}`;
+        // the model usually ends its sentence itself
+        const end = /[。.!?！？]$/.test(rephrased) ? '' : '。';
+        reply = `こんな感じですね、${rephrased}${end}\n\n${questions}`;
       } else {
         const history = [...interview.messages, { sender: 'user' as const, text: input.text }];
         const response = await ctx.llm.chat(
