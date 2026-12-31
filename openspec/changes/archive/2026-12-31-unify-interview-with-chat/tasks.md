@@ -21,5 +21,5 @@
 ## 4. 文書と確認
 
 - [x] 4.1 `README.md`、`ARCHITECTURE.md`、`AGENTS.md`、`docs/loop/` を直す
-- [ ] 4.2 `npm run verify` を通す
-- [ ] 4.3 アーカイブし、空になる `openspec/specs/schedules` と `feedbacks` を削除する
+- [x] 4.2 `npm run verify` を通す
+- [x] 4.3 アーカイブし、空になる `openspec/specs/schedules` と `feedbacks` を削除する
