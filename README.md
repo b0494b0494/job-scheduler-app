@@ -12,12 +12,12 @@ LLM inference runs locally with llama.cpp. What you type is not sent to any exte
 
 ## Project structure
 
-| Folder         | Contents                                                            |
-| -------------- | ------------------------------------------------------------------- |
-| `frontend/`    | Next.js 16, React 19, MUI 9, tRPC client                            |
-| `backend/`     | Express 5, tRPC 11, Prisma 7, PostgreSQL                            |
-| `llm-service/` | Python 3.15, FastAPI, LangGraph. Calls the llama.cpp server         |
-| `openspec/`    | Specs and change proposals                                          |
+| Folder         | Contents                                                    |
+| -------------- | ----------------------------------------------------------- |
+| `frontend/`    | Next.js 16, React 19, MUI 9, tRPC client                    |
+| `backend/`     | Express 5, tRPC 11, Prisma 7, PostgreSQL                    |
+| `llm-service/` | Python 3.15, FastAPI, LangGraph. Calls the llama.cpp server |
+| `openspec/`    | Specs and change proposals                                  |
 
 The project uses TypeScript 7 and npm workspaces, and manages Python dependencies with uv. See [ARCHITECTURE.md](ARCHITECTURE.md) for details (in Japanese).
 
