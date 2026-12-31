@@ -22,3 +22,16 @@ llm-service/models/*.gguf
 
 # macOS temporary files
 .DS_Store
+
+# Python tooling
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Build output
+dist/
+*.tsbuildinfo
+node_modules_from_container/
+
+# Local agent settings
+.claude/settings.local.json

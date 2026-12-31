@@ -3,13 +3,10 @@ receivers:
     protocols:
       grpc:
       http:
-  jaeger:
-    protocols:
-      thrift_compact:
 
 exporters:
-  logging:
-    loglevel: debug
+  debug:
+    verbosity: detailed
   otlphttp/phoenix:
     endpoint: "http://phoenix:6006"
     tls:
@@ -18,11 +15,11 @@ exporters:
 service:
   pipelines:
     traces:
-      receivers: [otlp, jaeger]
-      exporters: [logging, otlphttp/phoenix]
+      receivers: [otlp]
+      exporters: [debug, otlphttp/phoenix]
     metrics:
       receivers: [otlp]
-      exporters: [logging, otlphttp/phoenix]
+      exporters: [debug, otlphttp/phoenix]
     logs:
       receivers: [otlp]
-      exporters: [logging, otlphttp/phoenix]
+      exporters: [debug, otlphttp/phoenix]

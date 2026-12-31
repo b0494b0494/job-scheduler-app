@@ -1,42 +1,31 @@
 # Project Startup Guide
 
-This document outlines the steps to start each service of the Job Scheduler application.
+Requires Node 26.15.1 (`.nvmrc`), Docker, and [uv](https://docs.astral.sh/uv/) for Python checks.
 
-## Starting Services with Docker Compose (backend, llm-service, llama-server, db)
+Put the GGUF model in `llm-service/models/` (see `docker-compose.yml` for the file name).
 
-All services except the `frontend` are started using Docker Compose.
+## Backend, database and LLM services
 
-1.  **Navigate to the project root directory**
-    ```bash
-    cd C:\Users\b0949\Desktop\develop\job-scheduler-app
-    ```
+```bash
+docker compose up --build -d
+```
 
-2.  **Start services with Docker Compose**
-    ```bash
-    docker-compose up --build -d
-    ```
-    *   `up`: Starts the services.
-    *   `--build`: Rebuilds images if there are changes to the Dockerfile or for the first startup.
-    *   `-d`: Starts services in the background.
+Database migrations run when the backend container starts.
 
-    This will start the `backend`, `llm-service`, `llama-server`, and `db` services.
+## Frontend
 
-## Local Frontend Startup
+```bash
+npm install
+```
 
-The Frontend is started directly in the local environment, not with Docker Compose.
+```bash
+npm run dev -w frontend
+```
 
-1.  **Navigate to the frontend directory**
-    ```bash
-    cd frontend
-    ```
+The frontend is at http://localhost:3000.
 
-2.  **Install necessary packages**
-    ```bash
-    npm install
-    ```
+## Checks
 
-3.  **Start the Frontend**
-    ```bash
-    npm run dev
-    ```
-    This command will start the Frontend development server on port 3000.
+```bash
+npm run verify
+```

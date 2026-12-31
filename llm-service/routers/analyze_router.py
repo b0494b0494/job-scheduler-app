@@ -1,12 +1,15 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from services.llm_service import call_llm
+
 from prompts.analyze_chat import ANALYZE_CHAT_PROMPT
+from services.llm_service import call_llm
 
 router = APIRouter()
 
+
 class AnalyzeRequest(BaseModel):
     text: str
+
 
 @router.post("/chat/analyze")
 async def analyze_chat(request: AnalyzeRequest):
@@ -26,4 +29,4 @@ async def analyze_chat(request: AnalyzeRequest):
 
     except Exception as e:
         print(f"Error during LLM analysis: {e}")
-        raise HTTPException(status_code=500, detail=f"LLM分析中にエラーが発生しました: {e}")
+        raise HTTPException(status_code=500, detail=f"LLM分析中にエラーが発生しました: {e}") from e

@@ -1,24 +1,19 @@
-version: '3.8'
-
 services:
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: job_scheduler_backend
     ports:
       - "3001:3001" # tRPCサーバーのポート
-    # volumes:
-    #   - ./backend:/app # ホストのソースコードをマウントしない
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/job_scheduler
+      LLM_SERVICE_URL: http://llm-service:8000
     networks:
       - app_network
-    command: npm run serve # ビルドされたJavaScriptを実行
-
-  
 
   llm-service:
     build:
@@ -44,8 +39,7 @@ services:
             - /app/models # モデルファイルは監視しない
             - /app/venv # 仮想環境は監視しない
         - action: rebuild
-          path: ./llm-service/requirements.txt
-          target: /app/requirements.txt
+          path: ./llm-service/uv.lock
 
   llama-server:
     build:
@@ -72,13 +66,17 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: job_scheduler
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d job_scheduler"]
+      interval: 2s
+      retries: 30
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - app_network
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.99.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     container_name: otel-collector
     command: ["--config=/etc/otel-collector-config.yaml"]
     volumes:
