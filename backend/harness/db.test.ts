@@ -13,7 +13,8 @@ let llmDown = false;
 const llmFetch = async (url: string | URL | Request, init?: RequestInit) => {
   sent.push(JSON.parse(String(init?.body)));
   const path = new URL(String(url)).pathname;
-  const body = path === '/classify-feedback' ? { impression: '分類', concern: '給与' } : { reply: path };
+  const body =
+    path === '/classify-feedback' ? { impression: '分類', concern: '給与' } : { reply: path };
   return new Response(JSON.stringify(body), { status: llmDown ? 500 : 200 });
 };
 const api = appRouter.createCaller({ db, llm: createLlmClient('http://llm.test', llmFetch) });

@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { publicProcedure, router } from './trpc';
+import type { Db } from './db.js';
+import { publicProcedure, router } from './trpc.js';
 
 const notFound = () => new TRPCError({ code: 'NOT_FOUND' });
 
@@ -24,7 +25,7 @@ const feedbackFields = {
 type InterviewRow = {
   id: number;
   company: string;
-  date: Date;
+  date: string;
   notes: string | null;
   impression: string | null;
   attraction: string | null;
@@ -41,7 +42,7 @@ function toView(row: InterviewRow) {
   return {
     id: row.id,
     company: row.company,
-    date: row.date.toISOString().slice(0, 10),
+    date: row.date,
     notes: row.notes ?? '',
     impression: row.impression ?? '',
     attraction: row.attraction ?? '',
@@ -51,8 +52,6 @@ function toView(row: InterviewRow) {
     other: row.other ?? '',
   };
 }
-
-const toDate = (date: string) => new Date(`${date}T00:00:00Z`);
 
 /** The newest messages within the limit, oldest first. The latest one is always kept. */
 function newest<T extends { text: string }>(messages: T[]): T[] {
@@ -66,15 +65,24 @@ function newest<T extends { text: string }>(messages: T[]): T[] {
   return messages.slice(start);
 }
 
-const withMessages = { messages: { orderBy: { id: 'asc' } } } as const;
+// Writes return null when no row matched. That has always been an error to the client.
+function written<T>(row: T | null): T {
+  if (row === null) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'No such row' });
+  return row;
+}
+
+const findWithMessages = (db: Db, interviewId: number) =>
+  db.Interview.include('messages', (messages) => messages.orderBy((m) => m.id.asc())).first({
+    id: interviewId,
+  });
 
 export const appRouter = router({
   listInterviews: publicProcedure.query(async ({ ctx }) => {
-    const rows = await ctx.db.interview.findMany({ orderBy: [{ date: 'desc' }, { id: 'desc' }] });
+    const rows = await ctx.db.Interview.orderBy([(i) => i.date.desc(), (i) => i.id.desc()]).all();
     return rows.map(toView);
   }),
   getInterview: publicProcedure.input(id).query(async ({ ctx, input }) => {
-    const row = await ctx.db.interview.findUnique({ where: { id: input }, include: withMessages });
+    const row = await findWithMessages(ctx.db, input);
     if (!row) throw notFound();
     return {
       ...toView(row),
@@ -84,9 +92,7 @@ export const appRouter = router({
   createInterview: publicProcedure
     .input(z.object({ company, date: z.iso.date() }))
     .mutation(async ({ ctx, input }) => {
-      const row = await ctx.db.interview.create({
-        data: { company: input.company, date: toDate(input.date) },
-      });
+      const row = await ctx.db.Interview.create({ company: input.company, date: input.date });
       return toView(row);
     }),
   updateInterview: publicProcedure
@@ -100,17 +106,14 @@ export const appRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const { id: interviewId, date, ...fields } = input;
-      const row = await ctx.db.interview.update({
-        where: { id: interviewId },
-        data: { ...fields, date: date ? toDate(date) : undefined },
-      });
-      return toView(row);
+      const { id: interviewId, ...fields } = input;
+      const row = await ctx.db.Interview.where({ id: interviewId }).updateFirst(fields);
+      return toView(written(row));
     }),
   // mutations take an object: express.json() rejects a bare number as the body
   deleteInterview: publicProcedure.input(z.object({ id })).mutation(async ({ ctx, input }) => {
     // messages are removed by the cascade in the schema
-    await ctx.db.interview.delete({ where: { id: input.id } });
+    written(await ctx.db.Interview.where({ id: input.id }).deleteFirst());
     return { id: input.id };
   }),
 
@@ -124,16 +127,11 @@ export const appRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const interview = await ctx.db.interview.findUnique({
-        where: { id: input.id },
-        include: withMessages,
-      });
+      const interview = await findWithMessages(ctx.db, input.id);
       if (!interview) throw notFound();
 
       // saved before the LLM call, so the user's words survive a failure
-      await ctx.db.message.create({
-        data: { interviewId: input.id, sender: 'user', text: input.text },
-      });
+      await ctx.db.Message.create({ interviewId: input.id, sender: 'user', text: input.text });
 
       let reply: string;
       if (input.mode === 'analyze') {
@@ -148,16 +146,13 @@ export const appRouter = router({
         reply = response.reply;
       }
 
-      await ctx.db.message.create({ data: { interviewId: input.id, sender: 'llm', text: reply } });
+      await ctx.db.Message.create({ interviewId: input.id, sender: 'llm', text: reply });
       return { reply };
     }),
   summarizeInterview: publicProcedure
     .input(z.object({ id, current: z.object(feedbackFields).default({}) }))
     .mutation(async ({ ctx, input }) => {
-      const interview = await ctx.db.interview.findUnique({
-        where: { id: input.id },
-        include: withMessages,
-      });
+      const interview = await findWithMessages(ctx.db, input.id);
       if (!interview) throw notFound();
 
       const said = newest(interview.messages.filter((m) => m.sender === 'user'));

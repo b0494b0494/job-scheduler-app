@@ -1,7 +1,13 @@
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '@prisma/client';
+import postgres from '@prisma/orm-postgres/runtime';
+import { contractFromJson } from '@prisma/orm-postgres/static';
+import type { Contract } from './prisma/contract.js';
+import contractJson from './prisma/contract.json' with { type: 'json' };
+
+const contract = contractFromJson<Contract>(contractJson);
 
 export function createDb(url: string | undefined) {
-  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
-  return { db, close: () => db.$disconnect() };
+  const client = postgres({ contract, url: url ?? '' });
+  return { db: client.orm.public, close: () => client.close() };
 }
+
+export type Db = ReturnType<typeof createDb>['db'];

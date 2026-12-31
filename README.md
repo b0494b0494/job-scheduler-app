@@ -12,12 +12,12 @@ LLMの推論は手元の llama.cpp で行い、入力した内容を外部のサ
 
 ## 構成
 
-| フォルダ       | 内容                                                                |
-| -------------- | ------------------------------------------------------------------- |
-| `frontend/`    | Next.js 16、React 19、MUI 9、tRPCクライアント                       |
-| `backend/`     | Express 5、tRPC 11、Prisma 7、PostgreSQL                            |
-| `llm-service/` | Python 3.15、FastAPI、LangGraph。llama.cpp のサーバーを呼び出します |
-| `openspec/`    | 仕様と変更提案                                                      |
+| フォルダ       | 内容                                                                  |
+| -------------- | --------------------------------------------------------------------- |
+| `frontend/`    | Next.js 16、React 19、MUI 9、tRPCクライアント                         |
+| `backend/`     | Express 5、tRPC 11、Prisma 8(マイグレーションは Prisma 7)、PostgreSQL |
+| `llm-service/` | Python 3.15、FastAPI、LangGraph。llama.cpp のサーバーを呼び出します   |
+| `openspec/`    | 仕様と変更提案                                                        |
 
 TypeScript 7 と npm workspaces を使い、Pythonの依存は uv で管理しています。詳しくは [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 

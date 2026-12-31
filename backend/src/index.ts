@@ -1,9 +1,9 @@
 import * as trpcExpress from '@trpc/server/adapters/express';
 import cors from 'cors';
 import express from 'express';
-import { createDb } from './db';
-import { createLlmClient } from './llm';
-import { appRouter } from './router';
+import { createDb } from './db.js';
+import { createLlmClient } from './llm.js';
+import { appRouter } from './router.js';
 
 const app = express();
 const apiEndpoint = '/trpc';
