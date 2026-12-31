@@ -1,0 +1,6 @@
+{"id": "positive", "text": "開発責任者の方と話した。技術的な挑戦が多そうで面白いと感じた。ぜひ次の面接に進みたい。", "expect": {"aspiration": "高め", "next_step": "次に進めたい"}, "mentions": {"attraction": ["技術"]}}
+{"id": "salary-worry", "text": "事業内容には惹かれるが、給与の水準が少し気になる。志望度は普通で、いったん保留にしたい。", "expect": {"aspiration": "普通", "next_step": "保留"}, "mentions": {"concern": ["給与"]}}
+{"id": "decline", "text": "残業が多いと聞いて不安になった。志望度は低いので、今回は辞退するつもり。", "expect": {"aspiration": "低め", "next_step": "辞退"}, "mentions": {"concern": ["残業"]}}
+{"id": "remote", "text": "フルリモートで働けるのが魅力だった。評価制度はまだ整っていない様子で気になる。次の面談もお願いしたい。", "expect": {"aspiration": "高め", "next_step": "次に進めたい"}, "mentions": {"attraction": ["リモート"], "concern": ["評価"]}}
+{"id": "undecided", "text": "雰囲気は良かったけれど、配属先がはっきりしなかった。もう少し考えてから決めたい。", "expect": {"aspiration": "普通", "next_step": "保留"}, "mentions": {"concern": ["配属"]}}
+{"id": "no-signal", "text": "今日は会社の沿革と製品の説明を聞いた。", "expect": {"aspiration": "", "next_step": ""}, "mentions": {"impression": ["説明"]}}
