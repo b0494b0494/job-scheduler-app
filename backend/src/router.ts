@@ -3,171 +3,183 @@ import { z } from 'zod';
 import { publicProcedure, router } from './trpc';
 
 const notFound = () => new TRPCError({ code: 'NOT_FOUND' });
-const textInput = z.object({ text: z.string().trim().min(1) });
+
+// N_CTX of the model server is 4096 tokens, so only the newest part of a conversation is sent
+const HISTORY_LIMIT = 3000;
+
+const ASPIRATIONS = ['高め', '普通', '低め', ''] as const;
+const NEXT_STEPS = ['次に進めたい', '保留', '辞退', ''] as const;
+
+const id = z.number().int();
+const company = z.string().trim().min(1);
+const feedbackFields = {
+  impression: z.string().optional(),
+  attraction: z.string().optional(),
+  concern: z.string().optional(),
+  aspiration: z.enum(ASPIRATIONS).optional(),
+  next_step: z.enum(NEXT_STEPS).optional(),
+  other: z.string().optional(),
+};
+
+type InterviewRow = {
+  id: number;
+  company: string;
+  date: Date;
+  notes: string | null;
+  impression: string | null;
+  attraction: string | null;
+  concern: string | null;
+  aspiration: string | null;
+  next_step: string | null;
+  other: string | null;
+};
+
+const choice = <T extends string>(choices: readonly T[], value: string | null | undefined) =>
+  choices.find((c) => c === value) ?? ('' as const);
+
+function toView(row: InterviewRow) {
+  return {
+    id: row.id,
+    company: row.company,
+    date: row.date.toISOString().slice(0, 10),
+    notes: row.notes ?? '',
+    impression: row.impression ?? '',
+    attraction: row.attraction ?? '',
+    concern: row.concern ?? '',
+    aspiration: choice(ASPIRATIONS, row.aspiration),
+    next_step: choice(NEXT_STEPS, row.next_step),
+    other: row.other ?? '',
+  };
+}
+
+const toDate = (date: string) => new Date(`${date}T00:00:00Z`);
+
+/** The newest messages within the limit, oldest first. The latest one is always kept. */
+function newest<T extends { text: string }>(messages: T[]): T[] {
+  let start = messages.length;
+  let length = 0;
+  while (start > 0) {
+    length += messages[start - 1]?.text.length ?? 0;
+    if (length > HISTORY_LIMIT && start < messages.length) break;
+    start -= 1;
+  }
+  return messages.slice(start);
+}
+
+const withMessages = { messages: { orderBy: { id: 'asc' } } } as const;
 
 export const appRouter = router({
-  hello: publicProcedure.query(() => {
-    return { message: 'Hello from tRPC!' };
+  listInterviews: publicProcedure.query(async ({ ctx }) => {
+    const rows = await ctx.db.interview.findMany({ orderBy: [{ date: 'desc' }, { id: 'desc' }] });
+    return rows.map(toView);
   }),
-
-  // Schedule API
-  getSchedules: publicProcedure.query(async ({ ctx }) => {
-    return ctx.db.schedule.findMany({ include: { feedback: true } });
+  getInterview: publicProcedure.input(id).query(async ({ ctx, input }) => {
+    const row = await ctx.db.interview.findUnique({ where: { id: input }, include: withMessages });
+    if (!row) throw notFound();
+    return {
+      ...toView(row),
+      messages: row.messages.map((m) => ({ id: m.id, sender: m.sender, text: m.text })),
+    };
   }),
-  getScheduleById: publicProcedure.input(z.number().int()).query(async ({ ctx, input }) => {
-    const schedule = await ctx.db.schedule.findUnique({
-      where: { id: input },
-      include: { feedback: true },
-    });
-    if (!schedule) throw notFound();
-    return schedule;
-  }),
-  getSchedulesByDate: publicProcedure.input(z.iso.date()).query(async ({ ctx, input }) => {
-    const start = new Date(`${input}T00:00:00Z`);
-    const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
-    return ctx.db.schedule.findMany({
-      where: { date: { gte: start, lt: end } },
-      include: { feedback: true },
-    });
-  }),
-  createSchedule: publicProcedure
+  createInterview: publicProcedure
+    .input(z.object({ company, date: z.iso.date() }))
+    .mutation(async ({ ctx, input }) => {
+      const row = await ctx.db.interview.create({
+        data: { company: input.company, date: toDate(input.date) },
+      });
+      return toView(row);
+    }),
+  updateInterview: publicProcedure
     .input(
       z.object({
-        title: z.string(),
-        date: z.string(),
-        description: z.string().optional(),
+        id,
+        company: company.optional(),
+        date: z.iso.date().optional(),
+        notes: z.string().optional(),
+        ...feedbackFields,
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const newSchedule = await ctx.db.schedule.create({
-        data: {
-          title: input.title,
-          date: new Date(input.date),
-          description: input.description,
-        },
+      const { id: interviewId, date, ...fields } = input;
+      const row = await ctx.db.interview.update({
+        where: { id: interviewId },
+        data: { ...fields, date: date ? toDate(date) : undefined },
       });
-      return newSchedule;
+      return toView(row);
     }),
-  updateSchedule: publicProcedure
-    .input(
-      z.object({
-        id: z.number(),
-        title: z.string().optional(),
-        date: z.string().optional(),
-        description: z.string().optional(),
-      }),
-    )
-    .mutation(async ({ ctx, input }) => {
-      const updatedSchedule = await ctx.db.schedule.update({
-        where: { id: input.id },
-        data: {
-          title: input.title,
-          date: input.date ? new Date(input.date) : undefined,
-          description: input.description,
-        },
-      });
-      return updatedSchedule;
-    }),
-  deleteSchedule: publicProcedure
-    .input(z.object({ id: z.number() }))
-    .mutation(async ({ ctx, input }) => {
-      await ctx.db.schedule.delete({
-        where: { id: input.id },
-      });
-      return { message: 'Schedule deleted' };
-    }),
-
-  // Feedback API
-  getFeedbacks: publicProcedure.query(async ({ ctx }) => {
-    return ctx.db.feedback.findMany({ include: { schedule: true } });
+  // mutations take an object: express.json() rejects a bare number as the body
+  deleteInterview: publicProcedure.input(z.object({ id })).mutation(async ({ ctx, input }) => {
+    // messages are removed by the cascade in the schema
+    await ctx.db.interview.delete({ where: { id: input.id } });
+    return { id: input.id };
   }),
-  getFeedbackById: publicProcedure.input(z.number().int()).query(async ({ ctx, input }) => {
-    const feedback = await ctx.db.feedback.findUnique({
-      where: { id: input },
-      include: { schedule: true },
-    });
-    if (!feedback) throw notFound();
-    return feedback;
-  }),
-  createFeedback: publicProcedure
-    .input(
-      z.object({
-        impression: z.string().optional(),
-        attraction: z.string().optional(),
-        concern: z.string().optional(),
-        aspiration: z.string().optional(),
-        next_step: z.string().optional(),
-        other: z.string().optional(),
-        scheduleId: z.number(),
-      }),
-    )
-    .mutation(async ({ ctx, input }) => {
-      const newFeedback = await ctx.db.feedback.create({
-        data: {
-          impression: input.impression,
-          attraction: input.attraction,
-          concern: input.concern,
-          aspiration: input.aspiration,
-          next_step: input.next_step,
-          other: input.other,
-          scheduleId: input.scheduleId,
-        },
-      });
-      return newFeedback;
-    }),
-  updateFeedback: publicProcedure
-    .input(
-      z.object({
-        id: z.number(),
-        impression: z.string().optional(),
-        attraction: z.string().optional(),
-        concern: z.string().optional(),
-        aspiration: z.string().optional(),
-        next_step: z.string().optional(),
-        other: z.string().optional(),
-        scheduleId: z.number().optional(),
-      }),
-    )
-    .mutation(async ({ ctx, input }) => {
-      const updatedFeedback = await ctx.db.feedback.update({
-        where: { id: input.id },
-        data: {
-          impression: input.impression,
-          attraction: input.attraction,
-          concern: input.concern,
-          aspiration: input.aspiration,
-          next_step: input.next_step,
-          other: input.other,
-          scheduleId: input.scheduleId,
-        },
-      });
-      return updatedFeedback;
-    }),
-  deleteFeedback: publicProcedure
-    .input(z.object({ id: z.number() }))
-    .mutation(async ({ ctx, input }) => {
-      await ctx.db.feedback.delete({
-        where: { id: input.id },
-      });
-      return { message: 'Feedback deleted' };
-    }),
 
   // LLM API
-  chat: publicProcedure
+  sendMessage: publicProcedure
     .input(
       z.object({
-        messages: z.array(z.object({ sender: z.enum(['user', 'llm']), text: z.string() })).min(1),
+        id,
+        mode: z.enum(['chat', 'analyze']).default('chat'),
+        text: z.string().trim().min(1),
       }),
     )
-    .mutation(({ ctx, input }) => ctx.llm.chat(input.messages)),
-  analyzeChat: publicProcedure.input(textInput).mutation(async ({ ctx, input }) => {
-    const { reply: rephrased } = await ctx.llm.rephrase(input.text);
-    const { reply: questions } = await ctx.llm.deepDive(rephrased);
-    return { reply: `こんな感じですね、${rephrased}。\n\n${questions}` };
-  }),
-  classifyFeedback: publicProcedure
-    .input(textInput)
-    .mutation(({ ctx, input }) => ctx.llm.classify(input.text)),
+    .mutation(async ({ ctx, input }) => {
+      const interview = await ctx.db.interview.findUnique({
+        where: { id: input.id },
+        include: withMessages,
+      });
+      if (!interview) throw notFound();
+
+      // saved before the LLM call, so the user's words survive a failure
+      await ctx.db.message.create({
+        data: { interviewId: input.id, sender: 'user', text: input.text },
+      });
+
+      let reply: string;
+      if (input.mode === 'analyze') {
+        const { reply: rephrased } = await ctx.llm.rephrase(input.text);
+        const { reply: questions } = await ctx.llm.deepDive(rephrased);
+        reply = `こんな感じですね、${rephrased}。\n\n${questions}`;
+      } else {
+        const history = [...interview.messages, { sender: 'user' as const, text: input.text }];
+        const response = await ctx.llm.chat(
+          newest(history).map((m) => ({ sender: m.sender, text: m.text })),
+        );
+        reply = response.reply;
+      }
+
+      await ctx.db.message.create({ data: { interviewId: input.id, sender: 'llm', text: reply } });
+      return { reply };
+    }),
+  summarizeInterview: publicProcedure
+    .input(z.object({ id, current: z.object(feedbackFields).default({}) }))
+    .mutation(async ({ ctx, input }) => {
+      const interview = await ctx.db.interview.findUnique({
+        where: { id: input.id },
+        include: withMessages,
+      });
+      if (!interview) throw notFound();
+
+      const said = newest(interview.messages.filter((m) => m.sender === 'user'));
+      if (said.length === 0) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: '先に話した内容が必要です。' });
+      }
+      const classified = await ctx.llm.classify(said.map((m) => m.text).join('\n'));
+
+      const saved = toView(interview);
+      const current = input.current;
+      // only empty fields are filled; nothing is saved here
+      return {
+        impression: (current.impression ?? saved.impression) || classified.impression,
+        attraction: (current.attraction ?? saved.attraction) || classified.attraction,
+        concern: (current.concern ?? saved.concern) || classified.concern,
+        aspiration:
+          (current.aspiration ?? saved.aspiration) || choice(ASPIRATIONS, classified.aspiration),
+        next_step:
+          (current.next_step ?? saved.next_step) || choice(NEXT_STEPS, classified.next_step),
+        other: (current.other ?? saved.other) || classified.other,
+      };
+    }),
 });
 
 export type AppRouter = typeof appRouter;
