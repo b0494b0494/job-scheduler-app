@@ -21,7 +21,7 @@ def test_chat_sends_the_history(monkeypatch):
     client, llm = client_for(chat_router, monkeypatch, "なぜですか？")
     response = client.post("/chat", json={"messages": [{"sender": "user", "text": "迷う"}]})
     assert response.json() == {"reply": "なぜですか？"}
-    assert "ユーザー: 迷う" in llm.call_args.args[0]
+    assert llm.call_args.args[0][-1] == {"role": "user", "content": "迷う"}
 
 
 def test_rephrase_refines_the_first_draft(monkeypatch):
@@ -62,9 +62,10 @@ def test_classify_keeps_only_known_choices(monkeypatch, generated, expected):
     assert (body["aspiration"], body["next_step"]) == expected
 
 
-def test_classify_prompt_uses_the_instruct_format(monkeypatch):
-    client, llm = client_for(feedback_router, monkeypatch, "{}")
-    client.post("/classify-feedback", json={"text": "面談"})
-    prompt = llm.call_args.args[0]
-    assert prompt.startswith("[INST] ")
-    assert prompt.index("面談") < prompt.index("[/INST]")
+def test_chat_keeps_the_roles_in_order(monkeypatch):
+    client, llm = client_for(chat_router, monkeypatch, "なぜですか？")
+    history = [("user", "迷う"), ("ai", "なぜ？"), ("user", "配属")]
+    client.post("/chat", json={"messages": [{"sender": a, "text": b} for a, b in history]})
+    messages = llm.call_args.args[0]
+    assert [m["role"] for m in messages] == ["system", "user", "assistant", "user"]
+    assert messages[-1]["content"] == "配属"

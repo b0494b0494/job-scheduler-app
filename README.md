@@ -26,7 +26,7 @@ TypeScript 7 と npm workspaces を使い、Pythonの依存は uv で管理し�
 - Node.js 26.15.1(`.nvmrc`)
 - Docker
 - [uv](https://docs.astral.sh/uv/)(Pythonの検証に使います)
-- モデルファイル `llm-service/models/mistral-7b-instruct-v0.2.Q2_K.gguf`(リポジトリには含まれません)
+- モデルファイル `llm-service/models/Qwen3.5-4B-Q4_K_M.gguf`(約3GB、リポジトリには含まれません。取得方法は [STARTUP.md](STARTUP.md))
 
 ## 起動
 
