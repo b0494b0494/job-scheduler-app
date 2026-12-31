@@ -39,3 +39,24 @@ def test_classify_requires_json(monkeypatch, generated, status):
     client, _ = client_for(feedback_router, monkeypatch, generated)
     response = client.post("/classify-feedback", json={"text": "面談"})
     assert response.status_code == status
+
+
+def test_classify_prompt_lists_the_choices(monkeypatch):
+    client, llm = client_for(feedback_router, monkeypatch, "{}")
+    client.post("/classify-feedback", json={"text": "面談"})
+    prompt = llm.call_args.args[0]
+    for choice in ("高め", "普通", "低め", "次に進めたい", "保留", "辞退"):
+        assert f'"{choice}"' in prompt
+
+
+@pytest.mark.parametrize(
+    ("generated", "expected"),
+    [
+        ('{"aspiration": "低め", "next_step": "辞退"}', ("低め", "辞退")),
+        ('{"aspiration": "とても高い", "next_step": null}', ("", "")),
+    ],
+)
+def test_classify_keeps_only_known_choices(monkeypatch, generated, expected):
+    client, _ = client_for(feedback_router, monkeypatch, generated)
+    body = client.post("/classify-feedback", json={"text": "面談"}).json()
+    assert (body["aspiration"], body["next_step"]) == expected
