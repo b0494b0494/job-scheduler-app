@@ -19,6 +19,8 @@ async def rephrase_text(request: AnalyzeRequest):
         llm_reply = await call_llm(prompt, max_tokens=1000, temperature=0.0)
         return {"reply": llm_reply}
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Error during LLM rephrasing: {e}")
         raise HTTPException(

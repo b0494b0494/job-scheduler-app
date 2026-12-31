@@ -32,6 +32,8 @@ async def chat(request: ChatRequest):
         print(f"LLM Reply: {llm_reply}")
         return {"reply": llm_reply}
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Error during LLM chat: {e}")
         raise HTTPException(

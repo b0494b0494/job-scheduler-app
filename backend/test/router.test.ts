@@ -125,6 +125,12 @@ describe('interviews', () => {
     ]);
   });
 
+  it('says the model is getting ready on 503', async () => {
+    const { db, caller } = setup({}, 503);
+    db.Interview.first.mockResolvedValue(row());
+    await expect(caller.sendMessage({ id: 1, text: '迷う' })).rejects.toThrow('モデルを準備中です');
+  });
+
   it('keeps the message when the LLM fails', async () => {
     const { db, caller, saved } = setup({}, 500);
     db.Interview.first.mockResolvedValue(row());

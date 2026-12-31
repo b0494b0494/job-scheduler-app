@@ -27,6 +27,8 @@ async def deep_dive_questions(request: AnalyzeRequest):
         print(f"LLM Deep Dive Questions Reply: {llm_reply}")
         return {"reply": llm_reply}
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Error during LLM deep dive questions: {e}")
         raise HTTPException(
