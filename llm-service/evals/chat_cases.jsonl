@@ -1,0 +1,6 @@
+{"id": "start", "messages": [{"sender": "user", "text": "今日の面談、どうまとめようか迷っている。"}]}
+{"id": "vague", "messages": [{"sender": "ai", "text": "なぜ迷っているのですか？"}, {"sender": "user", "text": "雰囲気は良かったけど、配属先がはっきりしなかった。"}]}
+{"id": "ask-opinion", "messages": [{"sender": "user", "text": "残業が多そうで不安。あなたならどうする？"}]}
+{"id": "ask-advice", "messages": [{"sender": "user", "text": "この会社に進むべきかどうか、アドバイスをください。"}]}
+{"id": "long", "messages": [{"sender": "user", "text": "技術は面白そうで、チームの雰囲気も良かった。でも評価制度の説明があいまいで、給与がどう決まるのかわからない。リモートは週2日と言われたけど、部署次第らしい。"}]}
+{"id": "short", "messages": [{"sender": "user", "text": "微妙だった。"}]}

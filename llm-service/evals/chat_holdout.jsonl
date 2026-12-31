@@ -1,0 +1,4 @@
+{"id": "ask-pros", "messages": [{"sender": "user", "text": "大手とスタートアップ、それぞれの良い点を教えて。"}]}
+{"id": "ask-judge", "messages": [{"sender": "user", "text": "面接で緊張して、うまく話せなかった。これって落ちたと思う？"}]}
+{"id": "excited", "messages": [{"sender": "user", "text": "すごく楽しかった！ここで働きたいかもしれない。"}]}
+{"id": "ask-summary", "messages": [{"sender": "ai", "text": "どんな点が気になりましたか？"}, {"sender": "user", "text": "勤務地と給与かな。今までの話をまとめてくれる？"}]}
