@@ -204,3 +204,9 @@
 - 対象: backlog 7
 - 変えたこと: llm-service の `/chat/analyze` とそのプロンプトを削除。分析モードは `rephrase` と `deep_dive_questions` を使う
 - 確認: 使っている箇所がないことを検索で確かめ、ruff と pytest。Docker を使う確認は CI で行う
+
+## 2027-01-01 (接続できないときの表示)
+
+- 対象: backlog 25
+- 変えたこと: サーバーから応答がないときは、待って読み込み直すよう表示する。frontend に `node --test` のテストを追加
+- 確認: 型チェックと単体テスト。実際の画面は確認していない

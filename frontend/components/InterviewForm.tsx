@@ -11,6 +11,7 @@ import {
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { errorText } from '../utils/errorText';
 import { type Interview, type RouterInputs, trpc } from '../utils/trpc';
 
 type Values = Required<Omit<RouterInputs['updateInterview'], 'id'>>;
@@ -93,7 +94,7 @@ export default function InterviewForm({ interview }: { interview: Interview }) {
       </Button>
       {summarize.error && (
         <Alert severity="error" sx={{ mt: 1 }}>
-          {summarize.error.message}
+          {errorText(summarize.error)}
         </Alert>
       )}
 
@@ -150,7 +151,7 @@ export default function InterviewForm({ interview }: { interview: Interview }) {
         )}
       />
 
-      {error && <Alert severity="error">{error.message}</Alert>}
+      {error && <Alert severity="error">{errorText(error)}</Alert>}
       {update.isSuccess && <Alert severity="success">保存しました。</Alert>}
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2, mb: 4 }}>

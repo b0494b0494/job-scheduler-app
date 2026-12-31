@@ -2,6 +2,7 @@ import { Alert, Box, CircularProgress, Container, Typography } from '@mui/materi
 import { useRouter } from 'next/router';
 import Conversation from '../../components/Conversation';
 import InterviewForm from '../../components/InterviewForm';
+import { errorText } from '../../utils/errorText';
 import { trpc } from '../../utils/trpc';
 
 export default function InterviewPage() {
@@ -20,7 +21,7 @@ export default function InterviewPage() {
           <CircularProgress />
         </Box>
       )}
-      {error && <Alert severity="error">{error.message}</Alert>}
+      {error && <Alert severity="error">{errorText(error)}</Alert>}
       {interview && (
         // the key resets drafts and form values when moving to another interview
         <Box key={interview.id}>

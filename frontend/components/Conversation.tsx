@@ -11,6 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
+import { errorText } from '../utils/errorText';
 import { type Interview, type RouterInputs, trpc } from '../utils/trpc';
 
 type Mode = NonNullable<RouterInputs['sendMessage']['mode']>;
@@ -115,7 +116,7 @@ export default function Conversation({ interview }: { interview: Interview }) {
       </Paper>
       {send.error && (
         <Alert severity="error" sx={{ mt: 1 }}>
-          {send.error.message}
+          {errorText(send.error)}
         </Alert>
       )}
     </>
