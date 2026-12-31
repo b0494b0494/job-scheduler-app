@@ -1,4 +1,4 @@
-from evals.classify import load_cases, score
+from evals.classify import CASES, load_cases, score
 
 # the values the form offers; "" means the text gives no signal
 CHOICES = {
@@ -8,7 +8,7 @@ CHOICES = {
 
 
 def test_cases_use_only_choices_the_form_offers():
-    cases = load_cases()
+    cases = load_cases() + load_cases(CASES.with_name("classify_holdout.jsonl"))
     assert len({case["id"] for case in cases}) == len(cases)
     for case in cases:
         for key, want in case["expect"].items():

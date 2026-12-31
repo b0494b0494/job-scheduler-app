@@ -1,0 +1,5 @@
+{"id": "h-wait", "text": "勤務地の条件がまだ分からないので、返事は少し待ってもらうことにした。", "expect": {"aspiration": "", "next_step": "保留"}, "mentions": {}}
+{"id": "h-go", "text": "担当者の説明が丁寧で好印象だった。選考に進むつもりだ。", "expect": {"aspiration": "高め", "next_step": "次に進めたい"}, "mentions": {}}
+{"id": "h-no", "text": "求めている働き方と違ったので、お断りしようと思う。", "expect": {"aspiration": "低め", "next_step": "辞退"}, "mentions": {}}
+{"id": "h-compare", "text": "悪くはないが決め手に欠ける。他社の話も聞いてから判断する。", "expect": {"aspiration": "普通", "next_step": "保留"}, "mentions": {}}
+{"id": "h-none", "text": "オフィスを見学して、部署の紹介を受けた。", "expect": {"aspiration": "", "next_step": ""}, "mentions": {}}
