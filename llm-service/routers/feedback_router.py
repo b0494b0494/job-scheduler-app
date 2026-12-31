@@ -9,6 +9,8 @@ from services.llm_service import call_llm
 
 router = APIRouter()
 
+CHOICES = {"aspiration": ("高め", "普通", "低め"), "next_step": ("次に進めたい", "保留", "辞退")}
+
 
 class TextClassificationRequest(BaseModel):
     text: str
@@ -63,6 +65,10 @@ async def classify_feedback(request: TextClassificationRequest):
             ) from e
 
         response_data = FeedbackClassificationResponse(**classification_result)
+        # the form only offers these; anything else is left for the user to pick
+        for field, choices in CHOICES.items():
+            if getattr(response_data, field) not in choices:
+                setattr(response_data, field, "")
 
         # エンドポイントの最終的な出力を記録
         span.set_attribute("output.value", response_data.model_dump_json())

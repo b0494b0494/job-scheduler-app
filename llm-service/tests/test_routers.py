@@ -39,3 +39,12 @@ def test_classify_requires_json(monkeypatch, generated, status):
     client, _ = client_for(feedback_router, monkeypatch, generated)
     response = client.post("/classify-feedback", json={"text": "面談"})
     assert response.status_code == status
+
+
+def test_classify_drops_values_the_form_does_not_offer(monkeypatch):
+    client, _ = client_for(
+        feedback_router, monkeypatch, '{"aspiration": "とても高い", "next_step": "保留"}'
+    )
+    body = client.post("/classify-feedback", json={"text": "面談"}).json()
+    assert body["aspiration"] == ""
+    assert body["next_step"] == "保留"
