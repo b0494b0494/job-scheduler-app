@@ -22,7 +22,7 @@ LLM inference runs locally with llama.cpp. What you type is not sent to any exte
 | `llm-service/` | Python 3.15, FastAPI. Calls the llama.cpp server                  |
 | `openspec/`    | Specs and change proposals                                        |
 
-The project uses TypeScript 7 and npm workspaces, and manages Python dependencies with uv. See [ARCHITECTURE.md](ARCHITECTURE.md) for details (in Japanese).
+The project uses TypeScript 7 and npm workspaces, and manages Python dependencies with uv. See [ARCHITECTURE.md](ARCHITECTURE.md) for details.
 
 ## Requirements
 
@@ -67,7 +67,7 @@ npm run dev -w frontend
 | llama.cpp   | http://localhost:8001            |
 | Phoenix     | http://localhost:6006 (optional) |
 
-Database migrations run when the backend container starts. See [STARTUP.md](STARTUP.md) for detailed steps and [TROUBLESHOOTING.md](TROUBLESHOOTING.md) if you run into problems (both in Japanese).
+Database migrations run when the backend container starts. See [STARTUP.md](STARTUP.md) for detailed steps and [TROUBLESHOOTING.md](TROUBLESHOOTING.md) if you run into problems (TROUBLESHOOTING is in Japanese).
 
 ## Development
 
