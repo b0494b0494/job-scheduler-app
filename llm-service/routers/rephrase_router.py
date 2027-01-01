@@ -22,7 +22,7 @@ async def rephrase_text(request: AnalyzeRequest):
     except HTTPException:
         raise
     except Exception as e:
-        print(f"Error during LLM rephrasing: {e}")
+        print(f"Error during LLM rephrasing: {type(e).__name__}")
         raise HTTPException(
             status_code=500, detail=f"LLMテキスト再構成中にエラーが発生しました: {e}"
         ) from e

@@ -76,3 +76,15 @@ def test_keeps_the_status_of_a_model_that_is_not_ready(monkeypatch):
     client, _ = client_for(chat_router, monkeypatch, HTTPException(status_code=503))
     response = client.post("/chat", json={"messages": [{"sender": "user", "text": "迷う"}]})
     assert response.status_code == 503
+
+
+def test_chat_does_not_log_the_reply(monkeypatch, capsys):
+    client, _ = client_for(chat_router, monkeypatch, "秘密の返答")
+    client.post("/chat", json={"messages": [{"sender": "user", "text": "迷う"}]})
+    assert "秘密" not in capsys.readouterr().out
+
+
+def test_classify_does_not_log_what_it_could_not_read(monkeypatch, capsys):
+    client, _ = client_for(feedback_router, monkeypatch, "秘密の生成文")
+    client.post("/classify-feedback", json={"text": "面談"})
+    assert "秘密" not in capsys.readouterr().out

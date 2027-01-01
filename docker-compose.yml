@@ -12,6 +12,9 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/job_scheduler
       LLM_SERVICE_URL: http://llm-service:8000
+      ENCRYPTION_KEY_FILE: /run/secrets/encryption_key
+    secrets:
+      - encryption_key
     networks:
       - app_network
 
@@ -104,6 +107,12 @@ services:
       - "127.0.0.1:6006:6006" # UI and OTLP HTTP collector
     networks:
       - app_network
+
+secrets:
+  encryption_key:
+    # 鍵ファイルの場所(STARTUP.md の「Encryption key」)。指定がないと空になり、
+    # backend だけが起動に失敗する。ほかのサービスは鍵なしで使える
+    file: ${ENCRYPTION_KEY_FILE:-/dev/null}
 
 networks:
   app_network:

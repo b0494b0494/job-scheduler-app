@@ -1,8 +1,8 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import type { Db } from './db.js';
+import type { Cipher } from './crypto.js';
 import { timed } from './timing.js';
-import { publicProcedure, router } from './trpc.js';
+import { type Context, publicProcedure, router } from './trpc.js';
 
 const notFound = () => new TRPCError({ code: 'NOT_FOUND' });
 
@@ -39,6 +39,28 @@ type InterviewRow = {
 const choice = <T extends string>(choices: readonly T[], value: string | null | undefined) =>
   choices.find((c) => c === value) ?? ('' as const);
 
+// Text is encrypted only here, on its way into the database, and decrypted only on its way out.
+// The date and the two choices stay plain.
+const ENCRYPTED = ['company', 'notes', 'impression', 'attraction', 'concern', 'other'] as const;
+type EncryptedFields = Partial<Record<(typeof ENCRYPTED)[number], string | null>>;
+
+// absent and null fields stay as they are
+function convert<T extends EncryptedFields>(
+  fields: T,
+  apply: (column: `Interview.${(typeof ENCRYPTED)[number]}`, value: string) => string,
+): T {
+  const converted: EncryptedFields = {};
+  for (const name of ENCRYPTED) {
+    const value = fields[name];
+    if (typeof value === 'string') converted[name] = apply(`Interview.${name}`, value);
+  }
+  return { ...fields, ...converted };
+}
+
+const seal = <T extends EncryptedFields>(cipher: Cipher, fields: T) =>
+  convert(fields, cipher.encrypt);
+const open = <T extends EncryptedFields>(cipher: Cipher, row: T) => convert(row, cipher.decrypt);
+
 function toView(row: InterviewRow) {
   return {
     id: row.id,
@@ -72,18 +94,33 @@ function written<T>(row: T | null): T {
   return row;
 }
 
-const findWithMessages = (db: Db, interviewId: number) =>
-  db.Interview.include('messages', (messages) => messages.orderBy((m) => m.id.asc())).first({
-    id: interviewId,
-  });
+/** The interview and its conversation, decrypted. */
+async function findWithMessages({ db, cipher }: Context, interviewId: number) {
+  const row = await db.Interview.include('messages', (messages) =>
+    messages.orderBy((m) => m.id.asc()),
+  ).first({ id: interviewId });
+  if (!row) return null;
+  const messages = row.messages.map((m) => ({
+    ...m,
+    text: cipher.decrypt('Message.text', m.text),
+  }));
+  return { ...open(cipher, row), messages };
+}
+
+const saveMessage = (
+  { db, cipher }: Context,
+  interviewId: number,
+  sender: 'user' | 'llm',
+  text: string,
+) => db.Message.create({ interviewId, sender, text: cipher.encrypt('Message.text', text) });
 
 export const appRouter = router({
   listInterviews: publicProcedure.query(async ({ ctx }) => {
     const rows = await ctx.db.Interview.orderBy([(i) => i.date.desc(), (i) => i.id.desc()]).all();
-    return rows.map(toView);
+    return rows.map((row) => toView(open(ctx.cipher, row)));
   }),
   getInterview: publicProcedure.input(id).query(async ({ ctx, input }) => {
-    const row = await findWithMessages(ctx.db, input);
+    const row = await findWithMessages(ctx, input);
     if (!row) throw notFound();
     return {
       ...toView(row),
@@ -93,8 +130,10 @@ export const appRouter = router({
   createInterview: publicProcedure
     .input(z.object({ company, date: z.iso.date() }))
     .mutation(async ({ ctx, input }) => {
-      const row = await ctx.db.Interview.create({ company: input.company, date: input.date });
-      return toView(row);
+      const row = await ctx.db.Interview.create(
+        seal(ctx.cipher, { company: input.company, date: input.date }),
+      );
+      return toView(open(ctx.cipher, row));
     }),
   updateInterview: publicProcedure
     .input(
@@ -108,8 +147,10 @@ export const appRouter = router({
     )
     .mutation(async ({ ctx, input }) => {
       const { id: interviewId, ...fields } = input;
-      const row = await ctx.db.Interview.where({ id: interviewId }).updateFirst(fields);
-      return toView(written(row));
+      const row = await ctx.db.Interview.where({ id: interviewId }).updateFirst(
+        seal(ctx.cipher, fields),
+      );
+      return toView(open(ctx.cipher, written(row)));
     }),
   // mutations take an object: express.json() rejects a bare number as the body
   deleteInterview: publicProcedure.input(z.object({ id })).mutation(async ({ ctx, input }) => {
@@ -128,13 +169,11 @@ export const appRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const interview = await timed('db read', () => findWithMessages(ctx.db, input.id));
+      const interview = await timed('db read', () => findWithMessages(ctx, input.id));
       if (!interview) throw notFound();
 
       // saved before the LLM call, so the user's words survive a failure
-      await timed('db save user', () =>
-        ctx.db.Message.create({ interviewId: input.id, sender: 'user', text: input.text }),
-      );
+      await timed('db save user', () => saveMessage(ctx, input.id, 'user', input.text));
 
       let reply: string;
       if (input.mode === 'analyze') {
@@ -151,15 +190,13 @@ export const appRouter = router({
         reply = response.reply;
       }
 
-      await timed('db save reply', () =>
-        ctx.db.Message.create({ interviewId: input.id, sender: 'llm', text: reply }),
-      );
+      await timed('db save reply', () => saveMessage(ctx, input.id, 'llm', reply));
       return { reply };
     }),
   summarizeInterview: publicProcedure
     .input(z.object({ id, current: z.object(feedbackFields).default({}) }))
     .mutation(async ({ ctx, input }) => {
-      const interview = await findWithMessages(ctx.db, input.id);
+      const interview = await findWithMessages(ctx, input.id);
       if (!interview) throw notFound();
 
       const said = newest(interview.messages.filter((m) => m.sender === 'user'));
