@@ -37,3 +37,13 @@ def test_rephrase_score_rejects_an_employers_voice():
     assert all(ok for _, ok in rephrase_score(case, "給与が不明なので保留にしたい。"))
     failed = [name for name, ok in rephrase_score(case, "採用を見送らせていただきます。") if not ok]
     assert failed == ["viewpoint", "intent", "facts"]
+
+
+def test_rephrase_score_ignores_spaces_and_accepts_another_wording():
+    case = {"intent": ["断"], "facts": ["週2", ["違", "異"]]}
+    assert all(ok for _, ok in rephrase_score(case, "週 2 日で話と異なるので断る。"))
+
+
+def test_rephrase_score_catches_a_reversed_waiting():
+    case = {"intent": ["待"], "facts": ["返事"]}
+    assert dict(rephrase_score(case, "返事はお待たせします。"))["viewpoint"] is False
