@@ -24,6 +24,17 @@ jobs:
       - run: uv export --frozen --no-hashes --all-groups > "$RUNNER_TEMP/py.txt" && uvx pip-audit -r "$RUNNER_TEMP/py.txt" --no-deps --disable-pip
         working-directory: llm-service
 
+  # The service must start from its image. No model is needed: it is only called per request.
+  llm-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t llm-service ./llm-service
+      - run: docker run -d --name llm-service -p 127.0.0.1:8000:8000 -e OTEL_SDK_DISABLED=true llm-service
+      - run: curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors -o /dev/null http://127.0.0.1:8000/openapi.json
+      - if: failure()
+        run: docker logs llm-service
+
   secrets:
     runs-on: ubuntu-latest
     steps:
