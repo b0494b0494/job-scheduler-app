@@ -26,7 +26,7 @@ The application consists of the following main components:
 
 ### 2.4. Llama Server (Python/llama.cpp)
 
-- **Technology:** Python, llama.cpp (for local LLM inference)
+- **Technology:** llama.cpp server (local LLM inference)
 - **Role:** Hosts and serves the large language model (LLM) for inference requests.
 - **Communication:** Exposes a REST API for the `llm-service`.
 
@@ -84,6 +84,13 @@ An interactive assistant feature to help users deepen their thoughts.
 ### 4.3. Conversation storage
 
 The backend saves the user's message before calling the LLM and the reply after it. Only the newest 3000 characters of a conversation are sent to the model; everything is kept in the database. Classification uses what the user said and fills only empty fields.
+
+### 4.4. Protection of interview text
+
+- The backend encrypts the company name, notes, feedback fields and messages with AES-256-GCM before saving and decrypts them after reading (`crypto.ts`, used from `router.ts`). The date and the two choices stay plain. Everything else receives plain text, all on the same machine
+- The key is read from the file named by `ENCRYPTION_KEY_FILE` (a Compose secret). The backend does not start without it, or when it cannot open the stored values (`check-key.ts`)
+- Values written before encryption are still read as plain text until `encrypt-existing.ts` has converted them
+- The LLM Service logs step timings and error types, not text. OpenTelemetry traces do contain the text; monitoring is off by default
 
 ## 5. Development Environment Overview
 

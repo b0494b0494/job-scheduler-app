@@ -36,10 +36,13 @@ Improvement laps follow the `improve-loop` skill and `docs/loop/`.
 
 - `frontend/` imports only types from `backend/`.
 - Procedures reach the database and the LLM through `ctx`, so tests can replace them.
+- A new text column holding what the user wrote is encrypted in `router.ts` and added to
+  `check-key.ts` and `encrypt-existing.ts`. Never log that text. Never create or read a real key.
 - LLM inference stays local. Do not send feedback text to external services.
 - Do not read or commit `.env` files or secrets. `.env.example` holds placeholder values only.
 - Do not commit `node_modules`, build output or model files.
 
 ## Known gaps
 
-- No end-to-end test runs the app against a real database or model.
+- No end-to-end test drives the screen or uses the real model. The database harness covers the
+  procedures against a real PostgreSQL.

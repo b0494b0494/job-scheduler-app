@@ -10,6 +10,9 @@ A web app for keeping track of casual interviews (informal meetings with prospec
 
 LLM inference runs locally with llama.cpp. What you type is not sent to any external service.
 
+- The company name, notes, feedback and conversations are encrypted in the database (AES-256-GCM). The date and the two choice fields are not
+- The LLM service does not write that text to its logs. Traces do contain it when monitoring is turned on
+
 ## Project structure
 
 | Folder         | Contents                                                          |
@@ -46,6 +49,8 @@ export ENCRYPTION_KEY_FILE="$HOME/.config/job-scheduler/encryption.key"
 docker compose up --build -d
 ```
 
+**On a Mac**, run the model outside Docker instead of the command above, because a model in a container is too slow to use: see [Model on a Mac](STARTUP.md#model-on-a-mac).
+
 ```bash
 npm install
 ```
@@ -72,7 +77,7 @@ Database migrations run when the backend container starts. See [STARTUP.md](STAR
 npm run verify
 ```
 
-This runs lint (Biome), type checks, tests, spec validation, the build, and Python lint and tests, in that order. CI runs the same command, plus a vulnerability check and secret scanning (gitleaks). Dependabot proposes dependency updates.
+This runs lint (Biome), type checks, tests, spec validation, the build, a database harness (every procedure against a throwaway PostgreSQL, plus the backend image; needs Docker), and Python lint and tests, in that order. CI runs the same command, plus a vulnerability check, secret scanning (gitleaks) and a check that the LLM service image starts. Dependabot proposes dependency updates.
 
 Use `npm run format` for formatting and safe automatic fixes.
 
@@ -94,6 +99,7 @@ Monitoring is off by default (see [STARTUP.md](STARTUP.md)). When it is on, trac
 
 ## Known limitations
 
-- There are no automated tests that use a real database and model
-- Building the Docker images has not been verified with the current configuration
-- PostgreSQL 14 is no longer supported
+- No automated test uses the real model or drives the screen
+- Replies are slow on an 8 GB Mac. The cause is still being investigated ([docs/loop/latency.md](docs/loop/latency.md))
+- Converting existing data to encrypted form, and restoring its backup, have not been tried on real data
+- PostgreSQL 14 is no longer supported; the move is [planned](docs/postgres-upgrade.md) but not done
