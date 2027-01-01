@@ -21,7 +21,7 @@ chmod 644 "$keydir/key"
 
 docker network create "$name" >/dev/null
 docker run -d --name "$name-db" --network "$name" -p 127.0.0.1::5432 \
-  -e POSTGRES_PASSWORD=postgres postgres:14 >/dev/null
+  -e POSTGRES_PASSWORD=postgres postgres:18 >/dev/null
 port=$(docker port "$name-db" 5432 | head -1 | sed 's/.*://')
 # -h makes pg_isready wait for the real server, not the one that only runs during init
 until docker exec "$name-db" pg_isready -h 127.0.0.1 -U postgres >/dev/null; do sleep 1; done
