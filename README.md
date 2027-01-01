@@ -102,4 +102,4 @@ Monitoring is off by default (see [STARTUP.md](STARTUP.md)). When it is on, trac
 - No automated test uses the real model or drives the screen
 - Replies are slow on an 8 GB Mac. The cause is still being investigated ([docs/loop/latency.md](docs/loop/latency.md))
 - Converting existing data to encrypted form, and restoring its backup, have not been tried on real data
-- PostgreSQL 14 is no longer supported; the move is [planned](docs/postgres-upgrade.md) but not done
+- PostgreSQL 18 starts with an empty database. Data in an older PostgreSQL 14 volume is not moved automatically: see [the migration steps](docs/postgres-upgrade.md)

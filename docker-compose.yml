@@ -69,7 +69,7 @@ services:
       - app_network
 
   db:
-    image: postgres:14
+    image: postgres:18
     container_name: job_scheduler_db
     ports:
       - "127.0.0.1:5432:5432"
@@ -82,7 +82,8 @@ services:
       interval: 2s
       retries: 30
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # 18 のイメージは /var/lib/postgresql に置く。14 の postgres_data は残す
+      - postgres18_data:/var/lib/postgresql
     networks:
       - app_network
 
@@ -118,4 +119,4 @@ networks:
   app_network:
 
 volumes:
-  postgres_data:
+  postgres18_data:
