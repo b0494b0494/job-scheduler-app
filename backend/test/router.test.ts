@@ -1,9 +1,14 @@
+import { randomBytes } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
+import { createCipher } from '../src/crypto';
 import type { Db } from '../src/db';
 import { createLlmClient } from '../src/llm';
 import { appRouter } from '../src/router';
 
-// Scenarios come from openspec/specs.
+// a throwaway key for this run only
+const cipher = createCipher(randomBytes(32));
+
+// Scenarios come from openspec/specs and openspec/changes.
 function setup(replies: Record<string, unknown> = {}, status = 200) {
   type Order = (row: unknown) => unknown;
   const interview = {
@@ -24,9 +29,14 @@ function setup(replies: Record<string, unknown> = {}, status = 200) {
   const caller = appRouter.createCaller({
     db: db as unknown as Db,
     llm: createLlmClient('http://llm.test', fetchMock),
+    cipher,
   });
   const sentBody = (call: number) => JSON.parse(String(fetchMock.mock.calls[call]?.[1]?.body));
-  const saved = () => db.Message.create.mock.calls.map(([data]) => data);
+  const saved = () =>
+    db.Message.create.mock.calls.map(([data]) => ({
+      ...data,
+      text: cipher.decrypt('Message.text', data.text),
+    }));
   return { db, caller, fetchMock, sentBody, saved };
 }
 
@@ -54,7 +64,9 @@ describe('interviews', () => {
     await expect(
       caller.createInterview({ company: 'A社', date: '2026-12-31' }),
     ).resolves.toMatchObject({ date: '2026-12-31', impression: '', aspiration: '', other: '' });
-    expect(db.Interview.create).toHaveBeenCalledWith({ company: 'A社', date: '2026-12-31' });
+    const [data] = db.Interview.create.mock.calls[0] ?? [];
+    expect(data.date).toBe('2026-12-31');
+    expect(cipher.decrypt('Interview.company', data.company)).toBe('A社');
   });
 
   it('rejects a blank company', async () => {
@@ -98,7 +110,9 @@ describe('interviews', () => {
     db.Interview.updateFirst.mockResolvedValue(row({ concern: '給与' }));
     await caller.updateInterview({ id: 1, concern: '給与' });
     expect(db.Interview.where).toHaveBeenCalledWith({ id: 1 });
-    expect(db.Interview.updateFirst).toHaveBeenCalledWith({ concern: '給与' });
+    const [data] = db.Interview.updateFirst.mock.calls[0] ?? [];
+    expect(Object.keys(data)).toEqual(['concern']);
+    expect(cipher.decrypt('Interview.concern', data.concern)).toBe('給与');
   });
 
   it('rejects a value outside the choices', async () => {
@@ -242,5 +256,96 @@ describe('llm-assist', () => {
     const { db, caller } = setup({}, 500);
     db.Interview.first.mockResolvedValue(row({ messages: [said('面談')] }));
     await expect(caller.summarizeInterview({ id: 1 })).rejects.toThrow('status 500');
+  });
+});
+
+describe('encrypted text', () => {
+  const columns = ['company', 'notes', 'impression', 'attraction', 'concern', 'other'] as const;
+  const sealed = () =>
+    Object.fromEntries(
+      columns.map((name) => [name, cipher.encrypt(`Interview.${name}`, `${name}の本文`)]),
+    );
+  const plain = Object.fromEntries(columns.map((name) => [name, `${name}の本文`]));
+  const sealedMessage = (text: string) => said(cipher.encrypt('Message.text', text));
+  // one changed character inside the ciphertext, after `v1:<iv>:<tag>:`
+  const tamper = (stored: string) => {
+    const at = stored.lastIndexOf(':') + 1;
+    return stored.slice(0, at) + (stored[at] === 'A' ? 'B' : 'A') + stored.slice(at + 1);
+  };
+
+  it('stores ciphertext and returns the plain text', async () => {
+    const { db, caller } = setup();
+    db.Interview.updateFirst.mockImplementation(async (data) => row(data));
+    await expect(
+      caller.updateInterview({ id: 1, ...plain, aspiration: '高め' }),
+    ).resolves.toMatchObject({ ...plain, aspiration: '高め' });
+    const [data] = db.Interview.updateFirst.mock.calls[0] ?? [];
+    expect(data.aspiration).toBe('高め');
+    for (const name of columns) {
+      expect(data[name]).toMatch(/^v1:/);
+      expect(data[name]).not.toContain('本文');
+    }
+  });
+
+  it('stores the conversation as ciphertext', async () => {
+    const { db, caller } = setup({ '/chat': { reply: '返事' } });
+    db.Interview.first.mockResolvedValue(row({ messages: [sealedMessage('前の話')] }));
+    await expect(caller.sendMessage({ id: 1, text: '迷う' })).resolves.toEqual({ reply: '返事' });
+    for (const [data] of db.Message.create.mock.calls) {
+      expect(data.text).toMatch(/^v1:/);
+    }
+    expect(db.Message.create).toHaveBeenCalledTimes(2);
+  });
+
+  it('decrypts what it lists and shows', async () => {
+    const { db, caller } = setup();
+    db.Interview.all.mockResolvedValue([row(sealed())]);
+    db.Interview.first.mockResolvedValue(row({ ...sealed(), messages: [sealedMessage('迷う')] }));
+    await expect(caller.listInterviews()).resolves.toMatchObject([plain]);
+    await expect(caller.getInterview(1)).resolves.toMatchObject({
+      ...plain,
+      messages: [{ text: '迷う' }],
+    });
+  });
+
+  it('sends plain text to the model', async () => {
+    const chat = setup({ '/chat': { reply: 'はい' } });
+    chat.db.Interview.first.mockResolvedValue(row({ messages: [sealedMessage('前の話')] }));
+    await chat.caller.sendMessage({ id: 1, text: '迷う' });
+    expect(chat.sentBody(0).messages.map((m: { text: string }) => m.text)).toEqual([
+      '前の話',
+      '迷う',
+    ]);
+
+    const classify = setup({ '/classify-feedback': {} });
+    classify.db.Interview.first.mockResolvedValue(
+      row({ ...sealed(), messages: [sealedMessage('面談')] }),
+    );
+    await expect(classify.caller.summarizeInterview({ id: 1 })).resolves.toMatchObject({
+      impression: 'impressionの本文',
+      other: 'otherの本文',
+    });
+    expect(classify.sentBody(0)).toEqual({ text: '面談' });
+  });
+
+  it('fails when a stored value was tampered with', async () => {
+    const { db, caller } = setup();
+    const notes = tamper(cipher.encrypt('Interview.notes', 'メモ'));
+    db.Interview.first.mockResolvedValue(row({ notes }));
+    db.Interview.all.mockResolvedValue([row({ notes })]);
+    await expect(caller.getInterview(1)).rejects.toThrow();
+    await expect(caller.listInterviews()).rejects.toThrow();
+
+    const text = tamper(cipher.encrypt('Message.text', '迷う'));
+    db.Interview.first.mockResolvedValue(row({ messages: [said(text)] }));
+    await expect(caller.getInterview(1)).rejects.toThrow();
+  });
+
+  it('fails when a value was moved to another column', async () => {
+    const { db, caller } = setup();
+    db.Interview.first.mockResolvedValue(
+      row({ concern: cipher.encrypt('Interview.notes', 'メモ') }),
+    );
+    await expect(caller.getInterview(1)).rejects.toThrow();
   });
 });

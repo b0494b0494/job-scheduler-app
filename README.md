@@ -30,6 +30,18 @@ The project uses TypeScript 7 and npm workspaces, and manages Python dependencie
 
 ## Getting started
 
+Interview text is encrypted in the database, so create a key first. Keep it outside the repository; the command does not overwrite an existing key, and sets permission 600:
+
+```bash
+(umask 077 && set -C && mkdir -p "$HOME/.config/job-scheduler" && openssl rand -base64 32 > "$HOME/.config/job-scheduler/encryption.key")
+```
+
+Back the key up in your password manager. **If it is lost, the text cannot be recovered.** If you already have data, convert it first (back up, with the dump encrypted, then run `encrypt-existing`) as described in [STARTUP.md](STARTUP.md#encrypt-existing-data).
+
+```bash
+export ENCRYPTION_KEY_FILE="$HOME/.config/job-scheduler/encryption.key"
+```
+
 ```bash
 docker compose up --build -d
 ```

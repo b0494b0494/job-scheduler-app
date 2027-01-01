@@ -24,13 +24,12 @@ async def deep_dive_questions(request: AnalyzeRequest):
             temperature=0.7,
         )
 
-        print(f"LLM Deep Dive Questions Reply: {llm_reply}")
         return {"reply": llm_reply}
 
     except HTTPException:
         raise
     except Exception as e:
-        print(f"Error during LLM deep dive questions: {e}")
+        print(f"Error during LLM deep dive questions: {type(e).__name__}")
         raise HTTPException(
             status_code=500, detail=f"LLM深掘り質問生成中にエラーが発生しました: {e}"
         ) from e

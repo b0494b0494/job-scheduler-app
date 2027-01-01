@@ -29,13 +29,12 @@ async def chat(request: ChatRequest):
             max_tokens=500,
             temperature=0.7,
         )
-        print(f"LLM Reply: {llm_reply}")
         return {"reply": llm_reply}
 
     except HTTPException:
         raise
     except Exception as e:
-        print(f"Error during LLM chat: {e}")
+        print(f"Error during LLM chat: {type(e).__name__}")
         raise HTTPException(
             status_code=500, detail=f"LLMチャット中にエラーが発生しました: {e}"
         ) from e

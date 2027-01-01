@@ -1,7 +1,6 @@
 import json
 import os
 import time
-import traceback  # tracebackモジュールをインポート
 
 import httpx
 from fastapi import HTTPException
@@ -54,7 +53,6 @@ async def call_llm(prompt: str | list[dict], max_tokens: int, temperature: float
                 return completion_text
         except httpx.HTTPStatusError as e:
             print(f"Status code: {e.response.status_code}")
-            print(f"Response content: {e.response.text}")
             span.set_attribute("error", True)
             span.set_attribute("error.message", e.response.text)
             raise HTTPException(
@@ -66,16 +64,14 @@ async def call_llm(prompt: str | list[dict], max_tokens: int, temperature: float
             span.set_attribute("error.message", str(e))
             raise HTTPException(status_code=503, detail="モデルサーバーに接続できません。") from e
         except httpx.RequestError as e:
-            print(f"General httpx.RequestError: {e}")
-            traceback.print_exc()
+            print(f"General httpx.RequestError: {type(e).__name__}")
             span.set_attribute("error", True)
             span.set_attribute("error.message", str(e))
             raise HTTPException(
                 status_code=500, detail=f"LLMサーバーへのリクエスト中にエラーが発生しました: {e}"
             ) from e
         except Exception as e:
-            print(f"General exception: {e}")
-            traceback.print_exc()
+            print(f"General exception: {type(e).__name__}")
             span.set_attribute("error", True)
             span.set_attribute("error.message", str(e))
             raise HTTPException(

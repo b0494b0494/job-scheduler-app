@@ -1,14 +1,20 @@
 import * as trpcExpress from '@trpc/server/adapters/express';
 import cors from 'cors';
 import express from 'express';
+import { checkKey } from './check-key.js';
+import { createCipher, loadKey } from './crypto.js';
 import { createDb } from './db.js';
 import { createLlmClient } from './llm.js';
 import { appRouter } from './router.js';
 
 const app = express();
 const apiEndpoint = '/trpc';
+// throws without a valid key, so nothing is ever saved as plain text
+const cipher = createCipher(loadKey(process.env.ENCRYPTION_KEY_FILE));
 const { db } = createDb(process.env.DATABASE_URL);
 const llm = createLlmClient();
+// a valid but different key must not start either
+await checkKey(db, cipher);
 
 app.use(express.json());
 
@@ -22,7 +28,7 @@ app.use(
   }),
   trpcExpress.createExpressMiddleware({
     router: appRouter,
-    createContext: () => ({ db, llm }),
+    createContext: () => ({ db, llm, cipher }),
   }),
 );
 

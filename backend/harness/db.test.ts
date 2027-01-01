@@ -1,6 +1,7 @@
 // Black-box checks of every database procedure against a real PostgreSQL.
 // It only uses the router and createDb, so it must pass unchanged across ORM upgrades.
 import { afterAll, describe, expect, it } from 'vitest';
+import { createCipher, loadKey } from '../src/crypto';
 import { createDb } from '../src/db';
 import { createLlmClient } from '../src/llm';
 import { appRouter } from '../src/router';
@@ -17,7 +18,12 @@ const llmFetch = async (url: string | URL | Request, init?: RequestInit) => {
     path === '/classify-feedback' ? { impression: '分類', concern: '給与' } : { reply: path };
   return new Response(JSON.stringify(body), { status: llmDown ? 500 : 200 });
 };
-const api = appRouter.createCaller({ db, llm: createLlmClient('http://llm.test', llmFetch) });
+const api = appRouter.createCaller({
+  db,
+  llm: createLlmClient('http://llm.test', llmFetch),
+  // harness.sh makes a throwaway key for each run
+  cipher: createCipher(loadKey(process.env.ENCRYPTION_KEY_FILE)),
+});
 
 const empty = {
   notes: '',

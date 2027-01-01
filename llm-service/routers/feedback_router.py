@@ -60,14 +60,12 @@ async def classify_feedback(request: TextClassificationRequest):
             else:
                 raise ValueError("LLM output is not a valid JSON string.")
         except json.JSONDecodeError as e:
-            print(f"JSON Decode Error: {e}")
-            print(f"Generated text: {generated_text}")
+            print(f"JSON Decode Error: {type(e).__name__}")
             raise HTTPException(
                 status_code=500, detail="Failed to parse LLM output as JSON."
             ) from e
         except ValueError as e:
-            print(f"Value Error: {e}")
-            print(f"Generated text: {generated_text}")
+            print(f"Value Error: {type(e).__name__}")
             raise HTTPException(
                 status_code=500, detail="LLM output does not contain valid JSON."
             ) from e
@@ -82,7 +80,7 @@ async def classify_feedback(request: TextClassificationRequest):
     except HTTPException:
         raise
     except Exception as e:
-        print(f"Error during LLM classification: {e}")
+        print(f"Error during LLM classification: {type(e).__name__}")
         span.set_attribute("error", True)
         span.set_attribute("error.message", str(e))
         raise HTTPException(status_code=500, detail=f"LLM分類中にエラーが発生しました: {e}") from e
